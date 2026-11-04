@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering, not vibe coding</title>
+<meta name="description" content="How Matt Pocock's agent skills answer the team's concerns about AI-assisted development, and how we roll them out. Self-contained slide deck.">
+<style>
+  /* ── Theme tokens: minimal, monochrome, one warm accent ───────────── */
+  :root {
+    --bg: #e4e5e9; --slide: #fafaf9; --surface: #ffffff; --surface-2: #f2f2f0; --surface-3: #e9e9e6;
+    --text: #14161a; --muted: #62666e; --faint: #9a9da4; --border: #e3e3e0; --rule: #d9d9d5;
+    --accent: #f4c443; --accent-2: #e0ad22; --accent-ink: #14161a; --on-accent: #14161a;
+    --ok: #1f7a4a; --bad: #b4372f;
+    --shadow: 0 1px 2px rgba(20, 22, 26, .05), 0 12px 32px rgba(20, 22, 26, .06);
+    --font: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --slide: #0a0a0a; --surface: #121212; --surface-2: #161616; --surface-3: #1f1f1f;
+      --text: #f4f3f1; --muted: #a3a3a0; --faint: #6f6f6c; --border: #232323; --rule: #2c2c2c;
+      --accent: #f5c542; --accent-2: #f7d270; --accent-ink: #f5c542; --on-accent: #0a0a0a;
+      --ok: #6ad39a; --bad: #ff8a80;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px rgba(0, 0, 0, .4);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000; --slide: #0a0a0a; --surface: #121212; --surface-2: #161616; --surface-3: #1f1f1f;
+    --text: #f4f3f1; --muted: #a3a3a0; --faint: #6f6f6c; --border: #232323; --rule: #2c2c2c;
+    --accent: #f5c542; --accent-2: #f7d270; --accent-ink: #f5c542; --on-accent: #0a0a0a;
+    --ok: #6ad39a; --bad: #ff8a80;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 32px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+
+  /* ── Viewport & stage ────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #stage-wrap { position: relative; flex: 1 1 auto; overflow: hidden; touch-action: pan-y; }
+  .deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 50% 50%; transform: translate(-50%, -50%); background: var(--slide); box-shadow: var(--shadow); border-radius: 6px; overflow: hidden; }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30; background: transparent; }
+  .progress > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+
+  .deck-footer { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--faint); letter-spacing: .02em; pointer-events: none; z-index: 2; }
+  .deck-footer .section { font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+  .deck-footer .count { font-family: var(--mono); font-size: 12px; }
+  .deck-footer.hide { display: none; }
+
+  .controls { position: fixed; right: 14px; bottom: 12px; display: flex; gap: 6px; z-index: 30; opacity: 0; transition: opacity .3s; }
+  body.show-ui .controls { opacity: .85; }
+  .controls:hover, .controls:focus-within { opacity: 1; }
+  .deck-footer .count { transition: opacity .3s; }
+  body.show-ui .deck-footer .count { opacity: 0; }
+  .controls button { font: 600 12px/1 var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+  .controls button:hover { border-color: var(--accent); }
+
+  /* ── Notes panel ─────────────────────────────────────────────────── */
+  #notes-panel { flex: 0 0 34vh; display: grid; grid-template-columns: 1fr 260px; gap: 24px; padding: 16px 28px; background: var(--surface); border-top: 1px solid var(--border); overflow: hidden; }
+  #notes-panel[hidden] { display: none; }
+  #notes-body { overflow: auto; font-size: 18px; line-height: 1.5; padding-right: 8px; }
+  #notes-body p { margin: 0 0 10px; }
+  #notes-body ul { margin: 0 0 10px; padding-left: 22px; }
+  #notes-body strong { color: var(--accent); }
+  .notes-side { border-left: 1px solid var(--border); padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--muted); }
+  .notes-side .clock { font: 700 34px/1 var(--mono); color: var(--text); }
+  .notes-side button { align-self: start; font: 600 12px var(--font); padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+  .notes-side .next-title { color: var(--text); font-weight: 600; }
+
+  /* ── Overlays ────────────────────────────────────────────────────── */
+  #overview { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow: auto; padding: 28px 32px 40px; }
+  #overview[hidden], #help[hidden] { display: none; }
+  #overview h2 { margin: 0 auto 18px; max-width: 1420px; font-size: 18px; color: var(--muted); font-weight: 600; }
+  .ov-grid { display: grid; grid-template-columns: repeat(auto-fill, 256px); gap: 22px 20px; justify-content: center; max-width: 1420px; margin: 0 auto; }
+  .thumb { all: unset; cursor: pointer; display: block; }
+  .thumb-frame { display: block; position: relative; width: 256px; height: 144px; overflow: hidden; border-radius: 8px; border: 1px solid var(--border); background: var(--slide); box-shadow: var(--shadow); }
+  .thumb-frame .slide { transform: scale(.2); transform-origin: 0 0; width: 1280px; height: 720px; opacity: 1; visibility: visible; transition: none; }
+  .thumb:hover .thumb-frame, .thumb:focus-visible .thumb-frame { outline: 2px solid var(--accent-2); }
+  .thumb.current .thumb-frame { outline: 3px solid var(--accent); }
+  .thumb-label { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 256px; }
+  .thumb-label b { font-family: var(--mono); color: var(--text); margin-right: 6px; }
+
+  #help { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(10, 9, 16, .55); }
+  .help-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; min-width: 360px; box-shadow: var(--shadow); }
+  .help-card h2 { margin: 0 0 14px; font-size: 18px; }
+  .help-card dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; font-size: 15px; }
+  .help-card dt { text-align: right; }
+  .help-card dd { margin: 0; color: var(--muted); }
+  kbd { font: 600 12px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--border); border-bottom-width: 2px; background: var(--surface-2); color: var(--text); }
+
+
+  /* ── Slide base: one idea per slide, lots of air ─────────────────── */
+  .slide { position: absolute; inset: 0; padding: 64px 84px 72px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; overflow: hidden; background: var(--slide); color: var(--text); font-size: 24px; line-height: 1.45; letter-spacing: -.005em; }
+  .slide.active { opacity: 1; visibility: visible; }
+  .slide .notes { display: none; }
+  .slide p { margin: 0 0 14px; }
+  .slide ul { margin: 0; padding: 0; list-style: none; }
+  .slide li { margin: 0 0 12px; padding-left: 26px; position: relative; }
+  .slide li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+  .deck-footer { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; color: var(--faint); left: 84px; right: 84px; bottom: 26px; }
+  .deck-footer .section { font-family: var(--mono); font-weight: 500; letter-spacing: .14em; font-size: 11px; }
+  .progress > i { background: var(--accent); }
+
+  /* the signature: small, uppercase, monospaced labels */
+  .eyebrow { font: 500 14px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; display: flex; align-items: center; gap: 12px; }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .label { font: 500 12.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 12px; }
+
+  .slide h1, .slide h2 { font-weight: 700; letter-spacing: -.035em; margin: 0; }
+  .slide h2 { font-size: 54px; line-height: 1.06; max-width: 1060px; margin-bottom: 18px; }
+  .sub { font-size: 26px; line-height: 1.4; color: var(--muted); max-width: 940px; margin: 0; letter-spacing: -.01em; }
+  .statement { font-size: 78px; line-height: 1.02; font-weight: 700; letter-spacing: -.045em; max-width: 1080px; margin: 0; }
+  .statement.md { font-size: 64px; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .mono { font-family: var(--mono); letter-spacing: 0; }
+  .small { font-size: 19px; line-height: 1.45; }
+  .xs { font-size: 16px; line-height: 1.45; }
+  .spacer { flex: 1 1 auto; }
+  .rule { height: 1px; background: var(--rule); border: 0; margin: 28px 0; }
+  .vrule { width: 1px; background: var(--rule); align-self: stretch; }
+  .row { display: flex; gap: 56px; align-items: stretch; }
+  .col { flex: 1 1 0; min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+
+  /* highlighter: the one place the accent touches text */
+  .hl { background: linear-gradient(transparent 60%, var(--accent) 60%, var(--accent) 92%, transparent 92%); padding: 0 .06em; }
+  :root[data-theme="dark"] .hl { background: none; color: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hl { background: none; color: var(--accent); } }
+
+  .cmd { font-family: var(--mono); font-size: .86em; letter-spacing: 0; padding: .06em .32em; border-radius: 6px; background: var(--surface-3); white-space: nowrap; }
+  .attrib { font: 500 15px/1.4 var(--mono); letter-spacing: .04em; color: var(--faint); margin-top: 28px; }
+
+  /* code and terminal blocks: light, hairline, no syntax rainbow */
+  .term { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; font: 18px/1.6 var(--mono); white-space: pre; margin: 0; color: var(--text); letter-spacing: 0; overflow: hidden; }
+  .term .p { color: var(--faint); }
+  .term .d { color: var(--faint); }
+  .term .add { color: var(--ok); }
+  .term .del { color: var(--bad); }
+  .term .b { font-weight: 700; }
+  .term .y { color: var(--text); background: var(--accent); border-radius: 3px; padding: 0 3px; }
+  :root[data-theme="dark"] .term .y { color: var(--on-accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .term .y { color: var(--on-accent); } }
+  .tree { font: 19px/1.6 var(--mono); white-space: pre; margin: 0; color: var(--text); letter-spacing: 0; }
+  .tree .d { color: var(--faint); }
+
+  /* title */
+  .title-slide { justify-content: space-between; padding: 76px 84px 64px; }
+  .title-slide h1 { font-size: 104px; line-height: .96; letter-spacing: -.055em; margin: 0 0 30px; }
+  .title-slide .sub { font-size: 28px; max-width: 820px; }
+  .title-meta { display: flex; gap: 48px; align-items: end; font: 15px/1.5 var(--mono); color: var(--muted); }
+  .title-meta b { display: block; font-family: var(--font); font-size: 20px; color: var(--text); font-weight: 600; letter-spacing: -.01em; }
+  .placeholder { border-bottom: 2px dashed var(--accent-2); }
+
+  /* section divider */
+  .section-slide { justify-content: center; }
+  .section-slide .big-num { font: 500 22px/1 var(--mono); color: var(--faint); letter-spacing: .1em; margin: 0 0 26px; }
+  .section-slide h2 { font-size: 96px; letter-spacing: -.05em; line-height: .98; }
+  .section-slide .sub { margin-top: 26px; }
+
+  /* plain tables: hairlines only */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 21px; line-height: 1.35; }
+  .tbl th { text-align: left; font: 500 12.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); padding: 0 18px 14px 0; border-bottom: 1px solid var(--rule); }
+  .tbl td { padding: 15px 18px 15px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .tbl td.m { font-family: var(--mono); font-size: 18px; letter-spacing: 0; }
+  .tbl td.f { color: var(--faint); font-size: 17px; }
+  .tbl tr:last-child td { border-bottom: 0; }
+
+  /* the main flow: a single monospaced chain */
+  .flow { display: grid; grid-template-columns: 300px 1fr; row-gap: 0; font-size: 21px; }
+  .flow > div { padding: 13px 0; border-bottom: 1px solid var(--border); }
+  .flow > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .flow .step { font: 600 21px/1.35 var(--mono); letter-spacing: 0; display: flex; gap: 14px; align-items: baseline; }
+  .flow .step i { font-style: normal; font-weight: 500; color: var(--faint); font-size: 15px; width: 22px; }
+  .flow .what { color: var(--muted); }
+  .chain { font: 500 20px/1.5 var(--mono); letter-spacing: 0; color: var(--muted); }
+  .chain b { color: var(--text); font-weight: 600; }
+  .chain .ar { color: var(--faint); padding: 0 10px; }
+
+  /* concern ↔ answer */
+  .ca { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 56px; flex: 1 1 auto; align-items: center; margin: 8px 0 28px; }
+  .ca ul.small { font-size: 21px; }
+  .ca ul.small li { margin-bottom: 14px; }
+  .ca .vr { background: var(--rule); align-self: stretch; }
+  .concern { font-size: 44px; line-height: 1.12; font-weight: 700; letter-spacing: -.035em; margin: 0; }
+  .concern + .concern { margin-top: 26px; }
+  .concern.sm { font-size: 34px; }
+  .who { font: 500 13px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--faint); margin: 0 0 18px; }
+  .answer-head { font-size: 30px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; margin: 0 0 22px; }
+  .src { font: 500 13.5px/1.4 var(--mono); letter-spacing: .04em; color: var(--faint); margin-top: 20px; }
+
+  /* small building blocks */
+  .k { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); display: block; margin-bottom: 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 48px 1fr; align-items: center; gap: 0; padding: 18px 0; border-bottom: 1px solid var(--border); font-size: 23px; }
+  .pair:last-child { border-bottom: 0; }
+  .pair .ar { font-family: var(--mono); color: var(--faint); text-align: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; }
+  .chip { font: 500 18px/1 var(--mono); letter-spacing: 0; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 999px; color: var(--text); }
+  .num-list { counter-reset: n; }
+  .num-list > div { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; padding: 13px 0; border-bottom: 1px solid var(--border); }
+  .num-list > div:last-child { border-bottom: 0; }
+  .num-list > div::before { content: counter(n); font: 500 16px/1.6 var(--mono); color: var(--faint); }
+
+  /* smart zone bar */
+  .zone { margin: 34px 0 12px; }
+  .zone-bar { display: flex; height: 56px; border-radius: 10px; overflow: hidden; border: 1px solid var(--rule); }
+  .zone-bar .smart { flex: 0 0 62%; background: var(--text); color: var(--slide); display: flex; align-items: center; padding-left: 22px; font: 500 16px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .zone-bar .dumb { flex: 1 1 auto; display: flex; align-items: center; padding-left: 22px; font: 500 16px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    background: repeating-linear-gradient(135deg, transparent 0 9px, var(--rule) 9px 10px); }
+  .zone-axis { position: relative; height: 20px; font: 14px var(--mono); color: var(--faint); margin-top: 10px; }
+  .zone-axis span { position: absolute; top: 0; }
+  .zone-axis span:nth-child(1) { left: 0; }
+  .zone-axis span:nth-child(2) { left: 62%; transform: translateX(-50%); }
+  .zone-axis span:nth-child(3) { right: 0; }
+
+  /* vertical vs horizontal slices */
+  .slice-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+  .slice-cap { font: 500 13px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .slice-cap b { color: var(--text); font-weight: 600; }
+  .slice-note { font-size: 17px; color: var(--muted); margin: 12px 0 0; }
+  .slices.s4 { grid-template-columns: 78px repeat(4, 1fr); }
+  .slices.s4 > div:nth-child(6n) { border-right: 1px solid var(--border); }
+  .slices.s4 > div:nth-child(5n) { border-right: 0; }
+  .slices.s4 > div:nth-last-child(-n+6) { border-bottom: 1px solid var(--border); }
+  .slices.s4 > div:nth-last-child(-n+5) { border-bottom: 0; }
+  .slices.s4 > div { height: 50px; }
+  .slices { display: grid; grid-template-columns: 120px repeat(5, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; font: 15px var(--mono); }
+  .slices > div { height: 56px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--faint); }
+  .slices > div.lab { justify-content: flex-start; padding-left: 16px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
+  .slices > div.v { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  :root[data-theme="dark"] .slices > div.v { background: color-mix(in srgb, var(--accent) 85%, black); }
+  .slices > div.h { background: var(--surface-3); color: var(--muted); }
+  .slices > div:nth-child(6n) { border-right: 0; }
+  .slices > div:nth-last-child(-n+6) { border-bottom: 0; }
+  .legend { display: flex; gap: 28px; font: 15px var(--mono); color: var(--muted); margin-top: 14px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 8px; }
+  .stat { font-size: 64px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+
+  /* dead-simple drawings: coloured outlines on a black canvas, in both themes */
+  .ill { background: #0c0c0d; border: 1px solid #1c1c1e; border-radius: 16px; padding: 18px 22px; }
+  .ill svg { display: block; width: 100%; height: auto; }
+  .ill text { font-family: var(--mono); letter-spacing: 0; }
+
+  /* show of hands */
+  .survey-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 8px; }
+  .survey-head h2 { margin: 0; }
+  .room { display: flex; align-items: center; gap: 12px; font: 500 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  .sv-num-input { width: 70px; font: 600 22px/1 var(--mono); text-align: center; color: var(--text); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 7px 4px; -moz-appearance: textfield; }
+  .sv-num-input::-webkit-outer-spin-button, .sv-num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .sv-num-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .sv-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 200px; align-items: center; gap: 4px 16px; padding: 10px 0 11px; border-bottom: 1px solid var(--border); }
+  .sv-row:last-child { border-bottom: 0; }
+  .sv-n { font: 500 15px/1 var(--mono); color: var(--faint); }
+  .sv-q { font-size: 27px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
+  .sv-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  .sv-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--rule); background: transparent; color: var(--text); font: 600 17px/1 var(--mono); cursor: pointer; }
+  .sv-btn:hover { border-color: var(--text); }
+  .sv-pct { width: 48px; text-align: right; font: 500 14px/1 var(--mono); color: var(--muted); }
+  .sv-bar { grid-column: 2 / 4; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .sv-bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+  .survey-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .sv-reset { font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); background: none; border: 1px solid var(--rule); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+  .todo { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); padding: 7px 11px; border-radius: 6px; }
+  .agenda-list > div.before { color: var(--faint); }
+
+  /* ── Print: one slide per page, no chrome ────────────────────────── */
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { height: auto; overflow: visible; background: var(--slide); }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .progress, .controls, #notes-panel, #overview, #help, .deck-footer { display: none !important; }
+    #app { position: static; display: block; }
+    #stage-wrap { position: static; overflow: visible; }
+    .deck { position: static; transform: none !important; width: 1280px; height: auto; box-shadow: none; border-radius: 0; overflow: visible; }
+    .slide { position: relative; inset: auto; width: 1280px; height: 720px; opacity: 1 !important; visibility: visible !important; transition: none; break-after: page; page-break-after: always; break-inside: avoid; }
+    .slide:last-of-type { break-after: auto; page-break-after: auto; }
+    .slide .notes { display: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slide, .progress > i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i></i></div>
+
+<div id="app">
+  <div id="stage-wrap">
+    <main class="deck" id="deck" aria-live="polite">
+
+<!-- 1 ─ Engineering, not vibe coding -->
+<section class="slide title-slide" data-title="Engineering, not vibe coding" data-section="">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>#1 AI workshop @ Budapest</p>
+    <h1>Engineering,<br>not vibe coding.</h1>
+    <p class="sub">Matt Pocock's skills, our team's concerns, and how we start.</p>
+  </div>
+  <div class="title-meta">
+    <div><b>Marton Gombocz</b>Senior Full Stack Engineer @ Product On Board / SkyByte Team</div>
+    <div><b>mattpocock/skills</b>@4ae2317 · v1.3.2</div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~45 s]</strong> This part is about one skill set: Matt Pocock's open-source agent skills. They answer, one by one, the concerns we heard in the team.</p>
+    <p>Everything quoted comes from his repo at a pinned commit, 4ae2317. The details are in <code>facilitator/matt-pocock-skills-analysis.md</code>.</p>
+  </aside>
+</section>
+
+<!-- 2 ─ Today -->
+<section class="slide" data-title="Today" data-section="Today">
+  <p class="eyebrow">Today</p>
+  <h2>Today.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="row-gap:0">
+    <div class="num-list agenda-list">
+      <div class="before">AI workshop and series · Bálint</div>
+      <div class="before">My comments</div>
+      <div>Show of hands</div>
+      <div>How we got here</div>
+      <div>Your concerns, answered the Matt Pocock way</div>
+    </div>
+    <div class="num-list agenda-list" style="counter-reset:n 5">
+      <div>Main concepts: the main flow</div>
+      <div>Additions: verify.sh, our skills</div>
+      <div>Two levels of development, from now on</div>
+      <div>Let's try the skills</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p>Points 1–2 are before this deck: Bálint's slides about the AI workshop and series, then your comments. This deck starts at point 3.</p>
+  </aside>
+</section>
+
+<!-- 3 ─ Show of hands -->
+<section class="slide" data-title="Show of hands" data-section="Show of hands" id="survey">
+  <p class="eyebrow">Show of hands</p>
+  <div class="survey-head">
+    <h2>Raise your hand if you…</h2>
+    <label class="room">In the room <input class="sv-num-input" type="number" min="0" value="0" aria-label="People in the room" data-sv-room></label>
+  </div>
+  <div>
+    <div class="sv-row" data-sv="0">
+      <span class="sv-n">1</span>
+      <span class="sv-q">…don't use <em>any</em> AI for development</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 1">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 1" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 1">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="sv-row" data-sv="1">
+      <span class="sv-n">2</span>
+      <span class="sv-q">…don't use Copilot</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 2">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 2" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 2">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="sv-row" data-sv="2">
+      <span class="sv-n">3</span>
+      <span class="sv-q">…use Copilot for development</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 3">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 3" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 3">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="sv-row" data-sv="3">
+      <span class="sv-n">4</span>
+      <span class="sv-q">…prompt Copilot ad hoc</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 4">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 4" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 4">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="sv-row" data-sv="4">
+      <span class="sv-n">5</span>
+      <span class="sv-q">…have an established skill set for development</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 5">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 5" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 5">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+    <div class="sv-row" data-sv="5">
+      <span class="sv-n">6</span>
+      <span class="sv-q">…have an official AI SDLC in your team</span>
+      <span class="sv-ctl"><button type="button" class="sv-btn" data-sv-step="-1" aria-label="One fewer hand for question 6">−</button><input class="sv-num-input" type="number" min="0" value="0" aria-label="Hands raised for question 6" data-sv-count><button type="button" class="sv-btn" data-sv-step="1" aria-label="One more hand for question 6">+</button><span class="sv-pct" data-sv-pct>–</span></span>
+      <span class="sv-bar" aria-hidden="true"><i></i></span>
+    </div>
+  </div>
+  <div class="survey-foot">
+    <p class="xs faint mono" style="margin:0">− / + or type a number and press Enter · counts stay in this browser</p>
+    <button type="button" class="sv-reset" data-sv-reset>Reset</button>
+  </div>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> Count the room first and type it top right. Then read each line, starting with “Raise your hand if you…”, and count roughly.</p>
+    <p>A <em>skill set</em> is a written, shared way of working with the agent. An <em>AI SDLC</em> is the team's agreed process from spec to review.</p>
+    <p>The gap between line 3 and lines 5–6 is what today is about.</p>
+  </aside>
+</section>
+
+<!-- 4 ─ 01 · How we got here -->
+<section class="slide section-slide" data-title="01 · How we got here" data-section="How we got here">
+  <p class="big-num">01</p>
+  <h2>How we got here</h2>
+  <aside class="notes"><p>A very short history.</p></aside>
+</section>
+
+<!-- 5 ─ History -->
+<section class="slide" data-title="History" data-section="How we got here">
+  <p class="eyebrow">How we got here</p>
+  <h2>Industry is accelerating.<br>What will be our future?</h2>
+  <div class="spacer"></div>
+  <div class="ill"><svg viewBox="0 0 1120 200" role="img" aria-label="Timeline. Nov 2025: Opus 4.5, Claude Code's creator: “100% of my code is written by Claude.”; Jan–May 2026: Copilot, Wild Wild West so far from Claude Code; Then: Microsoft, allocated a lot to Copilot development; Then: AI credits, premium requests → AI credit billing: Copilot usage became expensive; Now: Baseline, I invested my AI credits to establish the baseline for our AI SDLC"><defs><marker id="ah-hist" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><line x1="144.0" y1="70" x2="976.0" y2="70" stroke="#5f5f5f" stroke-width="2"/><text x="144.0" y="30" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">Nov 2025</text><rect x="78.0" y="50" width="132" height="40" rx="20" fill="#0b0b0b"/><rect x="78.0" y="50" width="132" height="40" rx="20.0" fill="none" stroke="#ff9640" stroke-width="2.2"/><rect x="79.8" y="51.4" width="132" height="40" rx="20.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="144.0" y="76" font-size="16" fill="#f2f1ee" text-anchor="middle" font-weight="600">Opus 4.5</text><text x="144.0" y="122" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">Claude Code's creator:</text><text x="144.0" y="144" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">“100% of my code is</text><text x="144.0" y="166" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">written by Claude.”</text><text x="352.0" y="30" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">Jan–May 2026</text><rect x="286.0" y="50" width="132" height="40" rx="20" fill="#0b0b0b"/><rect x="286.0" y="50" width="132" height="40" rx="20.0" fill="none" stroke="#5b9dff" stroke-width="2.2"/><rect x="287.8" y="51.4" width="132" height="40" rx="20.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="352.0" y="76" font-size="16" fill="#f2f1ee" text-anchor="middle" font-weight="600">Copilot</text><text x="352.0" y="122" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">Wild Wild West</text><text x="352.0" y="144" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">so far from Claude Code</text><text x="560.0" y="30" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">Then</text><rect x="494.0" y="50" width="132" height="40" rx="20" fill="#0b0b0b"/><rect x="494.0" y="50" width="132" height="40" rx="20.0" fill="none" stroke="#5b9dff" stroke-width="2.2"/><rect x="495.8" y="51.4" width="132" height="40" rx="20.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="560.0" y="76" font-size="16" fill="#f2f1ee" text-anchor="middle" font-weight="600">Microsoft</text><text x="560.0" y="122" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">allocated a lot to</text><text x="560.0" y="144" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">Copilot development</text><text x="768.0" y="30" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">Then</text><rect x="702.0" y="50" width="132" height="40" rx="20" fill="#0b0b0b"/><rect x="702.0" y="50" width="132" height="40" rx="20.0" fill="none" stroke="#ff5c5c" stroke-width="2.2"/><rect x="703.8" y="51.4" width="132" height="40" rx="20.0" fill="none" stroke="#ff5c5c" stroke-width="1.1" opacity="0.42"/><text x="768.0" y="76" font-size="16" fill="#f2f1ee" text-anchor="middle" font-weight="600">AI credits</text><text x="768.0" y="122" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">premium requests →</text><text x="768.0" y="144" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">AI credit billing:</text><text x="768.0" y="166" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">Copilot usage</text><text x="768.0" y="188" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">became expensive</text><text x="976.0" y="30" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">Now</text><rect x="910.0" y="50" width="132" height="40" rx="20" fill="#0b0b0b"/><rect x="910.0" y="50" width="132" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="2.2"/><rect x="911.8" y="51.4" width="132" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="976.0" y="76" font-size="16" fill="#f2f1ee" text-anchor="middle" font-weight="600">Baseline</text><text x="976.0" y="122" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">I invested my AI credits</text><text x="976.0" y="144" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">to establish the baseline</text><text x="976.0" y="166" font-size="14.5" fill="#8d8d8a" text-anchor="middle" font-weight="500">for our AI SDLC</text></svg></div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> Say: AFKL got further than I expected in May.</p>
+    <p><strong>Nov 2025:</strong> Opus 4.5. The creator of Claude Code, Boris Cherny, said that since late 2025 Claude writes 100% of their code (Fortune Brainstorm Tech; Entrepreneur, June 2026).</p>
+    <p><strong>Jan–May 2026:</strong> how we used Copilot here: Wild Wild West, everyone their own way. Copilot was so far from Claude Code. Then Microsoft allocated a lot to Copilot development.</p>
+    <p><strong>AI credits:</strong> LLM providers started to raise their charge, so Copilot changed from premium requests to AI credit based billing. Copilot usage became expensive.</p>
+    <p><strong>Now:</strong> I invested my AI credits to establish the baseline for our AI SDLC. That baseline is what you see today.</p>
+  </aside>
+</section>
+
+<!-- 5b ─ Slow down -->
+<section class="slide" data-title="Slow down" data-section="How we got here">
+  <p class="eyebrow">What will be our future?</p>
+  <div class="spacer"></div>
+  <p class="statement md">Slow down a bit.<br>Engineering still matters.<br><span class="hl">Engineering fundamentals</span> still rule.</p>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~30 s]</strong> The answer to the question on the previous slide. Then: how the team's concerns are answered, the Matt Pocock way.</p>
+  </aside>
+</section>
+
+<!-- 6 ─ 02 · Your concerns, answered -->
+<section class="slide section-slide" data-title="02 · Your concerns, answered" data-section="Your concerns">
+  <p class="big-num">02</p>
+  <h2>Your concerns,<br>answered.</h2>
+  <p class="sub">The Matt Pocock way.</p>
+  <aside class="notes"><p>First Matt's starting point, then the concerns we heard in the team, one by one.</p></aside>
+</section>
+
+<!-- 7 ─ The thesis -->
+<section class="slide" data-title="The thesis" data-section="Your concerns">
+  <p class="eyebrow">The thesis</p>
+  <div class="spacer"></div>
+  <p class="statement">Software engineering fundamentals matter <span class="hl">more than ever</span>.</p>
+  <p class="attrib">Matt Pocock · Skills For Real Engineers (README)</p>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The last line of his README, word for word. The first line says the skills are for "real engineering, not vibe coding".</p>
+    <p>AI doesn't make engineering discipline optional. Agents type fast, so a misunderstanding, a missing test or a messy design hurts faster.</p>
+  </aside>
+</section>
+
+<!-- 8 ─ Four failures, four old fixes -->
+<section class="slide" data-title="Four failures, four old fixes" data-section="Your concerns">
+  <p class="eyebrow">Why the skills exist</p>
+  <h2>Four ways agents fail,<br>and the old fixes.</h2>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:36%">Failure</th><th style="width:36%">Fix</th><th>From</th></tr>
+    <tr><td>“The agent didn't do what I want.”</td><td>A grilling session</td><td class="f">The Pragmatic Programmer</td></tr>
+    <tr><td>“The agent is way too verbose.”</td><td>A shared glossary: <span class="cmd">GLOSSARY.md</span></td><td class="f">Domain-Driven Design</td></tr>
+    <tr><td>“The code doesn't work.”</td><td>Feedback: types, tests, red → green</td><td class="f">The Pragmatic Programmer</td></tr>
+    <tr><td>“We built a ball of mud.”</td><td>Care about code design, every day</td><td class="f">Ousterhout · Kent Beck</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <p class="small muted">The skills are small, work with any model, and leave you in control.</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> His README is built around these four failures, quoted in the first column. Each fix is decades old; the books are his own references.</p>
+    <p>He contrasts the skills with frameworks that "own the process" and "take away your control".</p>
+  </aside>
+</section>
+
+<!-- 9 ─ Edge cases -->
+<section class="slide" data-title="Edge cases" data-section="Your concerns">
+  <p class="eyebrow">Concern 1</p>
+  <div class="ca">
+    <div>
+      <p class="who">Developer</p>
+      <p class="concern">“AI is bad at finding edge cases.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">We find the edge cases together in the grilling, before any code exists.</p>
+      <ul class="small">
+        <li>The agent makes up edge-case scenarios and asks about them.</li>
+        <li>Every open question gets asked. Nothing is assumed.</li>
+        <li>You confirm the shared understanding before anything is built.</li>
+      </ul>
+      <p class="src">grilling · domain-modeling</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> The shared context is built in the grilling session. That's where edge cases come up, and where a person decides them.</p>
+    <p>Matt's <code>domain-modeling</code> skill says it directly: "Invent scenarios that probe edge cases."</p>
+  </aside>
+</section>
+
+<!-- 10 ─ Big functions, Spring components -->
+<section class="slide" data-title="Big functions, Spring components" data-section="Your concerns">
+  <p class="eyebrow">Concerns 2 · 3</p>
+  <div class="ca">
+    <div>
+      <p class="who">Developers</p>
+      <p class="concern sm">“It writes huge functions, not small POJOs with static functions and their own tests.”</p>
+      <p class="concern sm">“When it does split, it makes a Spring @Component, not a POJO.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">We write the rule down once. The reviewer enforces it on every change.</p>
+      <ul class="small">
+        <li>A judgement call goes into <span class="cmd">CODING_STANDARDS.md</span>, read by <span class="cmd">/code-review</span>.</li>
+        <li>A mechanical rule becomes a check that fails.</li>
+        <li>It works the same, whichever model wrote the code.</li>
+      </ul>
+      <p class="src">code-review · retro</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> We saw this mostly with one model. The fix shouldn't depend on the model, so it goes into our rules.</p>
+    <p>Two things to know: Matt's built-in list of code smells has no "long function" rule, so we must write ours. And Matt prefers testing a module through its public interface, which can clash with "a separate test for every utility". The team should decide this and write it down.</p>
+  </aside>
+</section>
+
+<!-- 11 ─ Stay in the loop -->
+<section class="slide" data-title="Stay in the loop" data-section="Your concerns">
+  <p class="eyebrow">Concern 4</p>
+  <div class="ca">
+    <div>
+      <p class="who">SEL · Scrum Master</p>
+      <p class="concern">“Developers must stay in the loop and understand what the AI does.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">The developer reviews every step.</p>
+      <ul class="small">
+        <li>The result of the grilling, the tickets, the code changes.</li>
+        <li>And the process itself: <span class="cmd">/retro</span> is the last step.</li>
+        <li>Only a person can start <span class="cmd">/implement</span>.</li>
+      </ul>
+      <p class="src">.agents/invocation.md · to-tickets · retro</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> Matt says exactly this. Every step is started by a person. <code>/to-tickets</code> asks you before it publishes anything. Review findings are suggestions you act on.</p>
+    <p>The last step reviews the process itself: we improve how we develop, not only what.</p>
+  </aside>
+</section>
+
+<!-- 12 ─ If the credits stop -->
+<section class="slide" data-title="If the credits stop" data-section="Your concerns">
+  <p class="eyebrow">Concern 5</p>
+  <div class="ca">
+    <div>
+      <p class="who">Scrum Master</p>
+      <p class="concern">“Credits may run out. Be ready to develop by hand, even tomorrow.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">Everything the process produces is readable by people.</p>
+      <pre class="tree" style="font-size:17px; margin-bottom:16px">GLOSSARY.md   docs/adr/   spec.md
+issues/NN-*.md   CODING_STANDARDS.md   checks</pre>
+      <ul class="small">
+        <li>Without AI, people can run the same steps.</li>
+        <li>The knowledge is in our heads, because we made every decision.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> Matt doesn't say this himself; it follows from how the process works. The grilling is requirements clarification, the spec and tickets are normal documents, and the standards and checks work without any AI.</p>
+  </aside>
+</section>
+
+<!-- 13 ─ PRs got huge -->
+<section class="slide" data-title="PRs got huge" data-section="Your concerns">
+  <p class="eyebrow">Concern 6</p>
+  <div class="ca">
+    <div>
+      <p class="who">Developer</p>
+      <p class="concern">“PRs went from 10–20 changed files to 70+. It's hard to stay in the loop.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">Small changes from the start, then a PR that is easy to read.</p>
+      <ul class="small">
+        <li>Thin slices that meet a business need and can be tested.</li>
+        <li>Each one can be reviewed on its own, as stacked PRs.</li>
+        <li><span class="cmd">/pr</span> writes the PR with a picture of the change.</li>
+      </ul>
+      <p class="src">to-tickets · pr · stacked PRs and Sonar are our own additions</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> Matt's docs say: if the PR description is huge because the change is huge, the problem is the size of the PR, and the <code>pr</code> skill won't split it. The size is fixed earlier, when the work is cut into tickets.</p>
+    <p>GitHub stacked PRs and Sonar rules are our additions, not part of Matt's skills.</p>
+  </aside>
+</section>
+
+<!-- 14 ─ Knowing the app -->
+<section class="slide" data-title="Knowing the app" data-section="Your concerns">
+  <p class="eyebrow">Concern 7</p>
+  <div class="ca">
+    <div>
+      <p class="who">Common concern</p>
+      <p class="concern">“With AI, developers think less. After a while nobody knows what's in the app.”</p>
+    </div>
+    <div class="vr"></div>
+    <div>
+      <p class="who">Answer</p>
+      <p class="answer-head">Human in the loop keeps the knowledge in our heads.</p>
+      <ul class="small">
+        <li>We make every decision, so we know why the app works the way it does.</li>
+        <li>So we can give our view and suggest solutions in meetings.</li>
+        <li>The PRs spread the knowledge across the team.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> This method keeps the developer's mind on the app and on the business processes. Things get into the developer's head, so they can argue for a position in meetings. And the shared understanding stays in the team.</p>
+  </aside>
+</section>
+
+<!-- 15 ─ Why this skill set -->
+<section class="slide" data-title="Why this skill set" data-section="Your concerns">
+  <p class="eyebrow">Why this skill set</p>
+  <h2>Why this skill set.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="row-gap:0">
+    <div class="num-list">
+      <div>Well structured, with clear concepts</div>
+      <div>Easy to read: good material to teach teammates</div>
+      <div>One shared language for how we develop with AI</div>
+    </div>
+    <div class="num-list" style="counter-reset:n 3">
+      <div>Close cooperation on every change</div>
+      <div>It helps us improve our own AI process</div>
+      <div>The knowledge stays with the team</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The skills are short text files anyone can read in minutes. We can use them to teach, and they give us the same words for the same things.</p>
+  </aside>
+</section>
+
+<!-- 16 ─ 03 · Main concepts -->
+<section class="slide section-slide" data-title="03 · Main concepts" data-section="Main concepts">
+  <p class="big-num">03</p>
+  <h2>Main concepts</h2>
+  <p class="sub">Along the main flow.</p>
+  <aside class="notes"><p>The ideas behind the flow, then the flow itself, step by step.</p></aside>
+</section>
+
+<!-- 17 ─ A process, not one prompt -->
+<section class="slide" data-title="A process, not one prompt" data-section="Main concepts">
+  <p class="eyebrow"><span class="dot"></span>The main rule</p>
+  <div class="spacer"></div>
+  <p class="statement">Don't try to get a perfect result<br>from <span class="hl">one prompt</span>. It's a process.</p>
+  <p class="sub" style="margin-top:30px">Tell yourself: I don't write code by hand. I prompt the pipeline until the code and the result are good.</p>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The main rule. One prompt never gives a perfect result, and it doesn't need to.</p>
+  </aside>
+</section>
+
+<!-- 18 ─ The smart zone -->
+<section class="slide" data-title="The smart zone" data-section="Main concepts">
+  <p class="eyebrow">Context</p>
+  <h2>The smart zone is finite.</h2>
+  <p class="sub">“Early in a session the agent is sharp and focused. As the session grows it drifts into a dumb zone: sloppier, forgetful, more mistakes.”</p>
+  <div class="spacer"></div>
+  <div class="ill"><svg viewBox="0 0 1000 160" role="img" aria-label="A context window filling with messages: sharp at first, then a dumb zone after about 150 thousand tokens."><defs><marker id="ah-zone" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="30" y="86" font-size="22" fill="#f2f1ee" text-anchor="start" font-weight="600">agent</text><rect x="120" y="54" width="850" height="48" rx="14" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="121.8" y="55.4" width="850" height="48" rx="14" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><rect x="134" y="66" width="44" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2"/><rect x="135.8" y="67.4" width="44" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="188" y="66" width="22" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="2"/><rect x="189.8" y="67.4" width="22" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><rect x="220" y="66" width="70" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="2"/><rect x="221.8" y="67.4" width="70" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><rect x="300" y="66" width="104" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="2"/><rect x="301.8" y="67.4" width="104" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.42"/><rect x="414" y="66" width="52" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2"/><rect x="415.8" y="67.4" width="52" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="476" y="66" width="86" height="24" rx="12.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="477.8" y="67.4" width="86" height="24" rx="12.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><rect x="572" y="66" width="34" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="2"/><rect x="573.8" y="67.4" width="34" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><rect x="616" y="66" width="64" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="2" opacity="0.32"/><rect x="617.8" y="67.4" width="64" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.13"/><rect x="690" y="66" width="40" height="24" rx="12.0" fill="none" stroke="#ff5c5c" stroke-width="2" opacity="0.32"/><rect x="691.8" y="67.4" width="40" height="24" rx="12.0" fill="none" stroke="#ff5c5c" stroke-width="1.1" opacity="0.13"/><rect x="740" y="66" width="78" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0.32"/><rect x="741.8" y="67.4" width="78" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.13"/><rect x="828" y="66" width="58" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2" opacity="0.32"/><rect x="829.8" y="67.4" width="58" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.13"/><line x1="647.0" y1="34" x2="647.0" y2="122" stroke="#f2f1ee" stroke-width="1.5" stroke-dasharray="4 5" opacity=".7"/><text x="647.0" y="26" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">~150k tokens</text><text x="134" y="146" font-size="16" fill="#3fd07f" text-anchor="start" font-weight="500">smart zone</text><text x="661.0" y="146" font-size="16" fill="#8d8d8a" text-anchor="start" font-weight="500">dumb zone</text></svg></div>
+  <div class="spacer"></div>
+  <p class="small muted">When a session gets long: clear or compact it, don't push through.</p>
+  <p class="attrib" style="margin-top:8px">aihero.dev · AI Coding Dictionary: “smart zone”</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> The quote is from Matt's AI Coding Dictionary. His router puts the limit at about 150k tokens on today's best models.</p>
+    <p>The dictionary's advice: "Clear or compact when the session bloats; don't push through." Do it at the end of a step, not in the middle of one.</p>
+  </aside>
+</section>
+
+<!-- 19 ─ Idea to ship -->
+<section class="slide" data-title="Idea to ship" data-section="Main concepts">
+  <p class="eyebrow">The main flow</p>
+  <h2>From idea to shipped code.</h2>
+  <div class="spacer"></div>
+  <div class="ill"><svg viewBox="0 0 1056 214" role="img" aria-label="The main flow: grill-with-docs, to-spec, to-tickets, implement, code-review, retro, and back to the start."><defs><marker id="ah-flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="24" y="40" width="150" height="64" rx="10" fill="none" stroke="#5b9dff" stroke-width="2.6"/><rect x="25.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="99.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/grill-with-docs</text><text x="99.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">agree what to build</text><path d="M 177 72 L 192 72" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-flow)"/><rect x="196" y="40" width="150" height="64" rx="10" fill="none" stroke="#b58cff" stroke-width="2.6"/><rect x="197.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><text x="271.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/to-spec</text><text x="271.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">write the spec</text><path d="M 349 72 L 364 72" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-flow)"/><rect x="368" y="40" width="150" height="64" rx="10" fill="none" stroke="#ffd23f" stroke-width="2.6"/><rect x="369.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="443.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/to-tickets</text><text x="443.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">split into tickets</text><path d="M 521 72 L 536 72" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-flow)"/><rect x="540" y="40" width="150" height="64" rx="10" fill="none" stroke="#3fd07f" stroke-width="2.6"/><rect x="541.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.42"/><text x="615.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/implement</text><text x="615.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">build, test-first</text><path d="M 693 72 L 708 72" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-flow)"/><rect x="712" y="40" width="150" height="64" rx="10" fill="none" stroke="#ff5c5c" stroke-width="2.6"/><rect x="713.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#ff5c5c" stroke-width="1.1" opacity="0.42"/><text x="787.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/code-review</text><text x="787.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">rules + spec check</text><path d="M 865 72 L 880 72" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-flow)"/><rect x="884" y="40" width="150" height="64" rx="10" fill="none" stroke="#ff9640" stroke-width="2.6"/><rect x="885.8" y="41.4" width="150" height="64" rx="10" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="959.0" y="79" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">/retro</text><text x="959.0" y="136" font-size="13" fill="#8d8d8a" text-anchor="middle" font-weight="500">improve the setup</text><path d="M 959.0 152 C 959.0 176, 99.0 176, 99.0 152" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" marker-end="url(#ah-flow)"/><text x="529.0" y="202" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">the next feature starts from a better setup</text></svg></div>
+  <div class="spacer"></div>
+  <p class="small muted">You start every step. The agent can't start the next step by itself.</p>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> Six steps. Each one is a command you type. Inside a step, the agent uses supporting skills on its own: <code>tdd</code>, <code>grilling</code>, <code>pr</code>.</p>
+    <p>A step can't call the next step: only a person can type it. That rule keeps people in the loop.</p>
+    <p>Keep steps 1–3 in one session. Then start every <code>/implement</code> fresh from its ticket.</p>
+  </aside>
+</section>
+
+<!-- 20 ─ Grilling -->
+<section class="slide" data-title="Grilling" data-section="Main concepts">
+  <p class="eyebrow">Step 1 · grilling</p>
+  <h2>The agent asks.<br>You decide.</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:44px; align-items:center">
+    <pre class="term" style="flex:1.15">❓ <span class="b">Q1 - Unlock distance</span>: is exactly 100 m
+   close enough to unlock?
+
+➡️ Yes: within 100 m, inclusive.
+
+<span class="d">---</span>
+
+❓ <span class="b">Q2 - Outside the service area</span>: block
+   the end of the rental, or charge a fee?
+
+➡️ Block it.</pre>
+    <div class="col"><div class="ill"><svg viewBox="0 0 460 290" role="img" aria-label="A decision tree. Decided questions unlock the next round of questions."><defs><marker id="ah-tree" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><path d="M 230 70 L 90 130" stroke="#5f5f5f" stroke-width="2" fill="none"/><path d="M 230 70 L 230 130" stroke="#5f5f5f" stroke-width="2" fill="none"/><path d="M 230 70 L 370 130" stroke="#5f5f5f" stroke-width="2" fill="none"/><path d="M 90 170 L 90 230" stroke="#5f5f5f" stroke-width="2" fill="none"/><path d="M 370 170 L 370 230" stroke="#5f5f5f" stroke-width="2" fill="none"/><rect x="168" y="30" width="124" height="40" rx="20.0" fill="none" stroke="#f2f1ee" stroke-width="2.4"/><rect x="169.8" y="31.4" width="124" height="40" rx="20.0" fill="none" stroke="#f2f1ee" stroke-width="1.1" opacity="0.42"/><text x="230" y="56" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500">the plan</text><rect x="28" y="130" width="124" height="40" rx="20.0" fill="none" stroke="#3fd07f" stroke-width="2.4"/><rect x="29.8" y="131.4" width="124" height="40" rx="20.0" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.42"/><text x="90" y="156" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500">Q1 decided</text><rect x="168" y="130" width="124" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="2.4"/><rect x="169.8" y="131.4" width="124" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="230" y="156" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500">Q2 now</text><rect x="308" y="130" width="124" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="2.4"/><rect x="309.8" y="131.4" width="124" height="40" rx="20.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="370" y="156" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500">Q3 now</text><rect x="28" y="230" width="124" height="40" rx="20.0" fill="none" stroke="#5f5f5f" stroke-width="2.4" stroke-dasharray="5 6" opacity="0.8"/><rect x="29.8" y="231.4" width="124" height="40" rx="20.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.34" stroke-dasharray="5 6"/><text x="90" y="256" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500" opacity="0.8">Q4 later</text><rect x="308" y="230" width="124" height="40" rx="20.0" fill="none" stroke="#5f5f5f" stroke-width="2.4" stroke-dasharray="5 6" opacity="0.8"/><rect x="309.8" y="231.4" width="124" height="40" rx="20.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.34" stroke-dasharray="5 6"/><text x="370" y="256" font-size="15" fill="#f2f1ee" text-anchor="middle" font-weight="500" opacity="0.8">Q5 later</text></svg></div></div>
+  </div>
+  <div class="spacer"></div>
+  <p class="small muted">Every question comes with a recommended answer. The agent looks up facts itself. It ends when nothing is left open.</p>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> The left side is the real format from Matt's <code>grilling</code> skill: numbered questions, each with a recommended answer, worded so that "yes" accepts it.</p>
+    <p>The right side: questions form a tree. Once a question is decided, the questions that depend on it come in the next round. The agent doesn't build anything until you confirm you agree.</p>
+  </aside>
+</section>
+
+<!-- 21 ─ Glossary and ADRs -->
+<section class="slide" data-title="Glossary and ADRs" data-section="Main concepts">
+  <p class="eyebrow">Step 1 · written down as we go</p>
+  <h2>One word per concept.<br>An ADR only for the big decisions.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2">
+    <div>
+      <p class="label">GLOSSARY.md</p>
+      <pre class="term"><span class="b">Reservation</span>:
+A free hold of one available car
+for one driver.
+<span class="d">_Avoid_: booking, hold</span></pre>
+    </div>
+    <div>
+      <p class="label">docs/adr/0001-slug.md · only if all three</p>
+      <div class="num-list">
+        <div>Hard to reverse</div>
+        <div>Surprising without context</div>
+        <div>The result of a real trade-off</div>
+      </div>
+      <p class="small muted" style="margin-top:16px">“An ADR can be a single paragraph.”</p>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> <code>/grill-with-docs</code> writes the glossary and the ADRs during the conversation.</p>
+    <p>Matt's own docs say the glossary mostly helps people: it keeps you and your reviewers aligned with what the agent does. A glossary nobody reviewed is worse than none.</p>
+  </aside>
+</section>
+
+<!-- 22 ─ Thin slices -->
+<section class="slide" data-title="Thin slices" data-section="Main concepts">
+  <p class="eyebrow">Steps 2–3 · spec and tickets</p>
+  <h2>Every ticket is a thin slice<br>through every layer.</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:48px; align-items:center">
+    <div style="flex:1.45"><div class="ill"><svg viewBox="0 0 720 282" role="img" aria-label="Slicing by layer versus tracer bullets: thin slices through every layer."><defs><marker id="ah-slices" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><text x="10" y="22" font-size="15" fill="#8d8d8a" text-anchor="start" font-weight="600">✗ by layer</text><text x="10" y="66" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">UI</text><text x="10" y="118" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">API</text><text x="10" y="170" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">logic</text><text x="10" y="222" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">data</text><rect x="72" y="44" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="73.8" y="45.4" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="197" y="68" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">T4</text><rect x="72" y="96" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="73.8" y="97.4" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="197" y="120" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">T3</text><rect x="72" y="148" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="73.8" y="149.4" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="197" y="172" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">T2</text><rect x="72" y="200" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="73.8" y="201.4" width="250" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="197" y="224" font-size="14" fill="#8d8d8a" text-anchor="middle" font-weight="500">T1</text><text x="10" y="268" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">nothing works until every ticket lands</text><text x="400" y="22" font-size="15" fill="#ffd23f" text-anchor="start" font-weight="600">✓ tracer bullets</text><text x="400" y="66" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">UI</text><text x="400" y="118" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">API</text><text x="400" y="170" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">logic</text><text x="400" y="222" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">data</text><rect x="462" y="40" width="58" height="204" rx="102.0" fill="none" stroke="#ffd23f" stroke-width="2.4"/><rect x="463.8" y="41.4" width="58" height="204" rx="102.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="491" y="148" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">T1</text><rect x="534" y="40" width="58" height="204" rx="102.0" fill="none" stroke="#3fd07f" stroke-width="2.4"/><rect x="535.8" y="41.4" width="58" height="204" rx="102.0" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.42"/><text x="563" y="148" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">T2</text><rect x="606" y="40" width="58" height="204" rx="102.0" fill="none" stroke="#5b9dff" stroke-width="2.4"/><rect x="607.8" y="41.4" width="58" height="204" rx="102.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="635" y="148" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="600">T3</text><text x="400" y="268" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">each ticket works on its own</text></svg></div></div>
+    <div class="col">
+      <p class="stat">~20</p>
+      <p class="small muted" style="margin-top:12px">agent runs per finished ticket, when one team sliced 26 tickets by layer. About three quarters were rework.</p>
+      <p class="src">docs/engineering/to-tickets.md</p>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> <code>/to-spec</code> writes the spec: problem, solution, user stories, decisions, what's out of scope. <code>/to-tickets</code> cuts it into small tickets. Each one works end to end and fits in one fresh session.</p>
+    <p>The number is from Matt's docs: slicing by layer caused every kind of failure in that team's review.</p>
+  </aside>
+</section>
+
+<!-- 23 ─ Where the tickets live -->
+<section class="slide" data-title="Where the tickets live" data-section="Main concepts">
+  <p class="eyebrow">Where the tickets live</p>
+  <h2>GitHub Issues by default.<br>Plain files work too.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="align-items:center">
+    <pre class="tree"><span class="d">.scratch/</span>
+<span class="d">└──</span> car-sharing/
+    <span class="d">├──</span> spec.md
+    <span class="d">└──</span> issues/
+        <span class="d">├──</span> 01-cars-on-the-map.md
+        <span class="d">├──</span> 02-reserve-a-car.md
+        <span class="d">└──</span> 03-unlock-nearby.md</pre>
+    <div class="num-list">
+      <div><span><b style="font-weight:600">Workshop:</b> <span class="muted">local files in <span class="cmd">.scratch/</span></span></span></div>
+      <div><span><b style="font-weight:600">Practice:</b> <span class="muted">fork the repo and use your own GitHub Issues</span></span></div>
+      <div><span><b style="font-weight:600">Jira:</b> <span class="muted">describe your process in one paragraph</span></span></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> <code>/setup-matt-pocock-skills</code> asks once per repo: GitHub, GitLab, local files, or something else.</p>
+    <p>One thing to know: <code>/implement</code> doesn't close the ticket. Close it yourself, or the next tickets never look ready.</p>
+  </aside>
+</section>
+
+<!-- 24 ─ Implement and review -->
+<section class="slide" data-title="Implement and review" data-section="Main concepts">
+  <p class="eyebrow">Steps 4–5 · implement and review</p>
+  <h2>Implement with a full context.<br>Review with an empty one.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:880px"><div class="ill"><svg viewBox="0 0 920 262" role="img" aria-label="Implement works with a full context. Code review starts with an almost empty one: the diff, the standards and the spec."><defs><marker id="ah-ctx" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="20" y="30" width="420" height="210" rx="10" fill="none" stroke="#b58cff" stroke-width="2.6"/><rect x="21.8" y="31.4" width="420" height="210" rx="10" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><text x="44" y="66" font-size="19" fill="#f2f1ee" text-anchor="start" font-weight="600">/implement</text><rect x="44" y="88" width="372" height="44" rx="12" fill="none" stroke="#5f5f5f" stroke-width="1.8"/><rect x="45.8" y="89.4" width="372" height="44" rx="12" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><rect x="54" y="98" width="46" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.8"/><rect x="55.8" y="99.4" width="46" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="108" y="98" width="30" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="1.8"/><rect x="109.8" y="99.4" width="30" height="24" rx="12.0" fill="none" stroke="#3fd07f" stroke-width="1.1" opacity="0.42"/><rect x="146" y="98" width="60" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.8"/><rect x="147.8" y="99.4" width="60" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><rect x="214" y="98" width="38" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="1.8"/><rect x="215.8" y="99.4" width="38" height="24" rx="12.0" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><rect x="260" y="98" width="52" height="24" rx="12.0" fill="none" stroke="#ff9640" stroke-width="1.8"/><rect x="261.8" y="99.4" width="52" height="24" rx="12.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><rect x="320" y="98" width="34" height="24" rx="12.0" fill="none" stroke="#ff5c5c" stroke-width="1.8"/><rect x="321.8" y="99.4" width="34" height="24" rx="12.0" fill="none" stroke="#ff5c5c" stroke-width="1.1" opacity="0.42"/><text x="44" y="164" font-size="14" fill="#8d8d8a" text-anchor="start" font-weight="500">code · tests · errors · ticket</text><text x="44" y="210" font-size="15" fill="#f2f1ee" text-anchor="start" font-weight="500">failing test → passing test</text><rect x="480" y="30" width="420" height="210" rx="10" fill="none" stroke="#ffd23f" stroke-width="2.6"/><rect x="481.8" y="31.4" width="420" height="210" rx="10" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="504" y="66" font-size="19" fill="#f2f1ee" text-anchor="start" font-weight="600">/code-review</text><rect x="504" y="88" width="372" height="44" rx="12" fill="none" stroke="#5f5f5f" stroke-width="1.8"/><rect x="505.8" y="89.4" width="372" height="44" rx="12" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><rect x="514" y="98" width="54" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.8"/><rect x="515.8" y="99.4" width="54" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="541.0" y="115" font-size="12" fill="#f2f1ee" text-anchor="middle" font-weight="500">diff</text><rect x="578" y="98" width="104" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.8"/><rect x="579.8" y="99.4" width="104" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="630.0" y="115" font-size="12" fill="#f2f1ee" text-anchor="middle" font-weight="500">standards</text><rect x="692" y="98" width="58" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.8"/><rect x="693.8" y="99.4" width="58" height="24" rx="12.0" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="721.0" y="115" font-size="12" fill="#f2f1ee" text-anchor="middle" font-weight="500">spec</text><text x="504" y="164" font-size="14" fill="#8d8d8a" text-anchor="start" font-weight="500">a fresh, almost empty context</text><text x="504" y="210" font-size="15" fill="#f2f1ee" text-anchor="start" font-weight="500">reports → you decide</text></svg></div></div>
+  <div class="spacer"></div>
+  <p style="font-size:23px; font-weight:650; letter-spacing:-.02em; margin:0">“The review agent should be responsible for imposing coding standards, not the implementation agent.”</p>
+  <p class="attrib" style="margin-top:10px">retro/SKILL.md</p>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> <code>/implement</code> builds one ticket: failing test, then just enough code to pass, at the places you agreed to test. Its context is full of code, tests and errors, so coding rules don't go there.</p>
+    <p><code>/code-review</code> starts fresh with only the change, the coding standards and the spec. It checks two things separately: does the code follow our rules, and does it do what the ticket asked. It reports; you decide what gets fixed.</p>
+    <p>It runs once per ticket, at the end of <code>/implement</code>, not after every test. One more review over the whole branch at the end catches problems between tickets.</p>
+  </aside>
+</section>
+
+<!-- 25 ─ The PR -->
+<section class="slide" data-title="The PR" data-section="Main concepts">
+  <p class="eyebrow">The PR</p>
+  <h2>A PR a reviewer can read<br>in a minute.</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:52px; align-items:center">
+    <pre class="term" style="flex:1.2"><span class="b">## Summary</span>
+submitForm
+  createSession
+<span class="add">+   expandSkillMention</span>
+    launchAgent
+
+<span class="b">## Evidence</span>
+Before <span class="del">✗ 1 failing</span>   After <span class="add">✓ all passing</span>
+
+<span class="b">## Merge Danger</span>
+Door: <span class="y">two-way</span> · Blast radius: small</pre>
+    <div class="col">
+      <div class="num-list">
+        <div>A small picture of the change</div>
+        <div>Proof it works: before and after</div>
+        <div>Can we undo it? How much can break?</div>
+      </div>
+      <p class="small muted" style="margin-top:18px">“Skim a two-way door with a small blast radius, and read a one-way door slowly.”</p>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> Matt's <code>pr</code> skill shapes every PR description: a small picture instead of long text, proof that it works, and the merge risk.</p>
+    <p>"Two-way door" means we can undo it easily; "one-way door" means we can't. "Blast radius" means how much can break.</p>
+  </aside>
+</section>
+
+<!-- 26 ─ Retro -->
+<section class="slide" data-title="Retro" data-section="Main concepts">
+  <p class="eyebrow">Step 6 · retro</p>
+  <h2>Fix the setup,<br>not only the code.</h2>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:52%">What went wrong in the session</th><th>The fix</th></tr>
+    <tr><td>It took long to find a file</td><td>A pointer to that file</td></tr>
+    <tr><td>A tool could have caught the mistake</td><td>An automated check</td></tr>
+    <tr><td>The reviewer missed a judgement call</td><td>A rule in <span class="cmd">CODING_STANDARDS.md</span></td></tr>
+    <tr><td><span class="cmd">AGENTS.md</span> keeps growing</td><td>Move those rules into standards or checks</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <p class="small muted">It only suggests. It works when <span class="hl">AGENTS.md gets shorter over time, not longer</span>.</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> <code>/retro</code> reads the session, finds where the agent struggled, and suggests changes to the setup, most serious first. Nothing changes until you choose.</p>
+    <p>This is the harness from the “two levels” part. Matt also lists its weak spots: it never removes old checks, and you should drop any suggestion you can't link to a real moment in the session.</p>
+  </aside>
+</section>
+
+<!-- 27 ─ 04 · Additions -->
+<section class="slide section-slide" data-title="04 · Additions" data-section="Additions">
+  <p class="big-num">04</p>
+  <h2>Additions</h2>
+  <p class="sub">verify.sh, our own rules and skills.</p>
+  <aside class="notes"><p>What we add on top of Matt's skills.</p></aside>
+</section>
+
+<!-- 28 ─ Our own guardrails -->
+<section class="slide" data-title="Our own guardrails" data-section="Additions">
+  <p class="eyebrow"><span class="dot"></span>Additions · guardrails</p>
+  <h2>We build our own guardrails,<br>for people and for agents.</h2>
+  <p class="sub">In an AI pipeline we can enforce rules we could never enforce before.</p>
+  <div class="spacer"></div>
+  <div style="max-width:800px"><div class="ill"><svg viewBox="0 0 910 236" role="img" aria-label="A mechanical mistake becomes a check that fails. A judgement call becomes a rule in CODING_STANDARDS.md."><defs><marker id="ah-guard" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="30" y="34" width="300" height="52" rx="26.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="31.8" y="35.4" width="300" height="52" rx="26.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="180" y="67" font-size="17" fill="#f2f1ee" text-anchor="middle" font-weight="500">a mechanical mistake</text><path d="M 346 60 L 456 60" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-guard)"/><rect x="470" y="30" width="410" height="60" rx="10" fill="none" stroke="#ff5c5c" stroke-width="2.6"/><rect x="471.8" y="31.4" width="410" height="60" rx="10" fill="none" stroke="#ff5c5c" stroke-width="1.1" opacity="0.42"/><text x="496" y="68" font-size="22" fill="#ff5c5c" text-anchor="start" font-weight="700">✗</text><text x="530" y="67" font-size="17" fill="#f2f1ee" text-anchor="start" font-weight="500">a check that fails</text><rect x="30" y="130" width="300" height="52" rx="26.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="31.8" y="131.4" width="300" height="52" rx="26.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="180" y="163" font-size="17" fill="#f2f1ee" text-anchor="middle" font-weight="500">a judgement call</text><path d="M 346 156 L 456 156" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-guard)"/><rect x="470" y="126" width="410" height="60" rx="10" fill="none" stroke="#ffd23f" stroke-width="2.6"/><rect x="471.8" y="127.4" width="410" height="60" rx="10" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="496" y="164" font-size="22" fill="#ffd23f" text-anchor="start" font-weight="700">§</text><text x="530" y="163" font-size="17" fill="#f2f1ee" text-anchor="start" font-weight="500">CODING_STANDARDS.md</text><text x="470" y="222" font-size="14" fill="#8d8d8a" text-anchor="start" font-weight="500">lint · test · pre-commit · CI</text></svg></div></div>
+  <div class="spacer"></div>
+  <p style="font-size:26px; font-weight:650; letter-spacing:-.02em; margin:0">“A check can fail, and a sentence in a standards file can't.”</p>
+  <p class="attrib" style="margin-top:10px">docs/engineering/retro.md</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> Rules we wrote in wikis and never enforced can now be enforced: an agent reviewer reads them on every change, and a mechanical rule becomes a check.</p>
+    <p>This is how Matt's <code>/retro</code> sorts a problem: a mechanical mistake gets a check that fails; a judgement call goes into the coding standards the reviewer reads. Matt also says: "A repo with no guardrail is itself a finding."</p>
+  </aside>
+</section>
+
+<!-- 29 ─ New kinds of checks -->
+<section class="slide" data-title="New kinds of checks" data-section="Additions">
+  <p class="eyebrow"><span class="dot"></span>Additions · checks</p>
+  <h2>We can add tests and checks<br>we never could before.</h2>
+  <div class="spacer"></div>
+  <div class="chips">
+    <span class="chip">architecture rules</span>
+    <span class="chip">mutation tests on every PR</span>
+    <span class="chip">property-based tests</span>
+    <span class="chip">contract tests</span>
+    <span class="chip">visual regression</span>
+    <span class="chip">spec ↔ test traceability</span>
+  </div>
+  <div class="spacer"></div>
+  <p class="small faint">Examples. The team decides which ones we use.</p>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The examples are ideas, not decisions. Replace them with the team's choices before the session.</p>
+  </aside>
+</section>
+
+<!-- Team practices -->
+<section class="slide" data-title="Team practices" data-section="Additions">
+  <p class="eyebrow">Team practices</p>
+  <h2>In a lot of teams,<br>developers create the tickets.</h2>
+  <div class="spacer"></div>
+  <div class="num-list">
+    <div>A ticket is created</div>
+    <div>GitHub automation reviews it</div>
+    <div><span><span class="cmd">ready-for-agent</span> <span class="muted">or</span> <span class="cmd">needs-info</span></span></div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Matt's <code>/triage</code> skill does this review with the five triage labels (<code>docs/agents/triage-labels.md</code>). On GitHub it can run in an Action every time an issue is opened.</p>
+  </aside>
+</section>
+
+<!-- 30 ─ verify.sh -->
+<section class="slide" data-title="verify.sh" data-section="Additions">
+  <p class="eyebrow">verify.sh</p>
+  <h2>One command that the agent<br>and CI both run.</h2>
+  <div class="spacer"></div>
+  <p class="label">What we still have to decide</p>
+  <div class="num-list">
+    <div>How our apps build and start</div>
+    <div>Which checks run, on which trigger, and how often</div>
+    <div>Which GitHub Actions run on every PR</div>
+    <div>Only the tests the change touches (incremental)</div>
+    <div>Which tests, in which format, and how the code is split into modules</div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p>These are open decisions, not answers. In this workshop repo, <code>npm run verify</code> and <code>npm run check</code> play this role.</p>
+  </aside>
+</section>
+
+<!-- 31 ─ How we start -->
+<section class="slide" data-title="How we start" data-section="Additions">
+  <p class="eyebrow">How we start</p>
+  <h2>We start from a pinned version.<br>We upgrade only after testing.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:880px"><div class="ill"><svg viewBox="0 0 900 230" role="img" aria-label="Rollout: a pinned copy, our changes on top, and new upstream versions only after a test branch and measurement."><defs><marker id="ah-roll" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="20" y="40" width="230" height="92" rx="10" fill="none" stroke="#ffd23f" stroke-width="2.6"/><rect x="21.8" y="41.4" width="230" height="92" rx="10" fill="none" stroke="#ffd23f" stroke-width="1.1" opacity="0.42"/><text x="40" y="76" font-size="17" fill="#f2f1ee" text-anchor="start" font-weight="600">pinned copy</text><text x="40" y="106" font-size="14" fill="#8d8d8a" text-anchor="start" font-weight="500">@4ae2317</text><path d="M 260 86 L 312 86" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-roll)"/><rect x="322" y="40" width="300" height="92" rx="10" fill="none" stroke="#5b9dff" stroke-width="2.6"/><rect x="323.8" y="41.4" width="300" height="92" rx="10" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="342" y="76" font-size="17" fill="#f2f1ee" text-anchor="start" font-weight="600">our changes</text><text x="342" y="106" font-size="13" fill="#8d8d8a" text-anchor="start" font-weight="500">standards · checks · verify.sh</text><rect x="690" y="18" width="150" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="2"/><rect x="691.8" y="19.4" width="150" height="36" rx="18.0" fill="none" stroke="#5f5f5f" stroke-width="1.1" opacity="0.42"/><text x="765" y="41" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">new upstream</text><path d="M 765 60 L 765 92" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-roll)"/><rect x="668" y="100" width="194" height="38" rx="19.0" fill="none" stroke="#b58cff" stroke-width="2"/><rect x="669.8" y="101.4" width="194" height="38" rx="19.0" fill="none" stroke="#b58cff" stroke-width="1.1" opacity="0.42"/><text x="765" y="124" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">test branch</text><path d="M 765 144 L 765 168" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-roll)"/><rect x="668" y="174" width="194" height="38" rx="19.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="669.8" y="175.4" width="194" height="38" rx="19.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="765" y="198" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">measure</text><path d="M 668 193 C 560 193, 470 170, 470 140" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-roll)"/><text x="560" y="214" font-size="14" fill="#3fd07f" text-anchor="middle" font-weight="500">adopt only if better</text></svg></div></div>
+  <div class="spacer"></div>
+  <hr class="rule">
+  <p class="xs faint mono">To handle first · rename our copy of code-review (name clash) · stop review loops (one line) · review in a fresh session · close tickets by hand</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> We start from a fixed version of Matt's skills. Matt himself says personal changes belong in your own AGENTS.md or in a fork.</p>
+    <p>Our changes: where specs go, our coding standards, how our apps build and run, which checks run when. New versions from Matt come in only after a test branch and measurement.</p>
+  </aside>
+</section>
+
+<!-- 32 ─ 05 · Two levels -->
+<section class="slide section-slide" data-title="05 · Two levels" data-section="Two levels">
+  <p class="big-num">05</p>
+  <h2>Two levels of<br>development</h2>
+  <p class="sub">From now on.</p>
+  <aside class="notes"><p>The most important change in how we work.</p></aside>
+</section>
+
+<!-- 33 ─ Two levels -->
+<section class="slide" data-title="Two levels" data-section="Two levels">
+  <p class="eyebrow"><span class="dot"></span>Two levels</p>
+  <h2>We now develop on two levels:<br>the app and the harness.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:860px"><div class="ill"><svg viewBox="0 0 920 340" role="img" aria-label="Two levels: the app, and the harness that builds it. The harness is measured and improved in a loop."><defs><marker id="ah-two" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8d8d8a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><rect x="40" y="50" width="330" height="200" rx="10" fill="none" stroke="#5b9dff" stroke-width="2.6"/><rect x="41.8" y="51.4" width="330" height="200" rx="10" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><text x="64" y="88" font-size="20" fill="#f2f1ee" text-anchor="start" font-weight="500">the app</text><rect x="64" y="112" width="120" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2"/><rect x="65.8" y="113.4" width="120" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="64" y="152" width="170" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2"/><rect x="65.8" y="153.4" width="170" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="64" y="192" width="90" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="2"/><rect x="65.8" y="193.4" width="90" height="24" rx="12.0" fill="none" stroke="#5b9dff" stroke-width="1.1" opacity="0.42"/><rect x="540" y="50" width="340" height="200" rx="10" fill="none" stroke="#ff9640" stroke-width="2.6"/><rect x="541.8" y="51.4" width="340" height="200" rx="10" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="564" y="88" font-size="20" fill="#f2f1ee" text-anchor="start" font-weight="500">the harness</text><rect x="564" y="112" width="92" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="565.8" y="113.4" width="92" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="610.0" y="132" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">skills</text><rect x="668" y="112" width="128" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="669.8" y="113.4" width="128" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="732.0" y="132" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">standards</text><rect x="564" y="156" width="92" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="565.8" y="157.4" width="92" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="610.0" y="176" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">checks</text><rect x="668" y="156" width="56" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="669.8" y="157.4" width="56" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="696.0" y="176" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">CI</text><rect x="564" y="200" width="140" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="2"/><rect x="565.8" y="201.4" width="140" height="30" rx="15.0" fill="none" stroke="#ff9640" stroke-width="1.1" opacity="0.42"/><text x="634" y="220" font-size="14" fill="#f2f1ee" text-anchor="middle" font-weight="500">verify.sh</text><path d="M 530 150 L 382 150" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" marker-end="url(#ah-two)"/><text x="456" y="138" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">builds</text><path d="M 850 258 C 850 300, 590 300, 590 262" fill="none" stroke="#8d8d8a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" marker-end="url(#ah-two)"/><text x="720" y="326" font-size="15" fill="#8d8d8a" text-anchor="middle" font-weight="500">measure · fix · measure</text></svg></div></div>
+  <div class="spacer"></div>
+  <p class="small muted">We measure the harness, try a fix where it does badly, test it, and measure again. <span class="cmd">/retro</span> helps.</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> From now on we develop two things: the business app, and the harness: skills, coding standards, checks, <code>verify.sh</code>, CI.</p>
+    <p>The harness is measured and improved like a product. Where it does badly, we try something, test it, and measure again. Matt's <code>/retro</code> skill suggests these improvements after a session.</p>
+  </aside>
+</section>
+
+<!-- 34 ─ 06 · Let's try it -->
+<section class="slide section-slide" data-title="06 · Let's try it" data-section="Let's try it">
+  <p class="big-num">06</p>
+  <h2>Let's try<br>the skills.</h2>
+  <aside class="notes"><p>Live: one small requirement, all the way through.</p></aside>
+</section>
+
+<!-- 35 ─ Four steps -->
+<section class="slide" data-title="Four steps" data-section="Let's try it">
+  <p class="eyebrow">Before we start</p>
+  <h2>Four steps.</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:48px; align-items:center">
+    <div class="col">
+      <div class="num-list">
+        <div>Clone the repo: the requirement and the skills are inside</div>
+        <div><span>Matt's page: how to install the skills in your own projects <span class="muted">· aihero.dev/skills</span></span></div>
+        <div><span><span class="cmd">/setup-matt-pocock-skills</span> <span class="muted">· local files, not GitHub Issues</span></span></div>
+        <div>The main flow</div>
+      </div>
+    </div>
+    <pre class="term" style="flex:1"><span class="d"># 1</span>
+git clone https://github.com/gomboczmarton/
+  first-ai-workshop-budapest-2026-11-05
+npm install
+
+<span class="d"># 3 · in Claude Code or Copilot</span>
+/setup-matt-pocock-skills
+  <span class="b">→ Local markdown</span>
+  <span class="b">→ keep the default labels</span></pre>
+  </div>
+  <div class="spacer"></div>
+  <p class="xs faint mono">Don't install the skills into this repo: Copilot would show every skill twice · stuck? git checkout setup-done</p>
+  <aside class="notes">
+    <p><strong>[~5 min]</strong> I do every step on the projector; do it with me if you want.</p>
+    <p><strong>Step 2:</strong> open aihero.dev/skills (or skills.sh/mattpocock/skills) together. The install is there, one method per agent. This repo already has the skills in <code>.claude/skills/</code>, fetched and pinned. The skills.sh installer puts Copilot's copy in <code>.agents/skills/</code>, and Copilot reads both folders, so try installing in another folder.</p>
+    <p><strong>Step 3:</strong> the setup asks two questions. It writes <code>docs/agents/</code> and an “Agent skills” section into AGENTS.md.</p>
+    <p>Our rules are in AGENTS.md, not in Matt's files: at most 10 grilling questions, then “quick result or keep grilling?”; the review guard; one self-contained HTML file per app. Matt's advice: put your changes in your own AGENTS.md, so they survive updates.</p>
+  </aside>
+</section>
+
+<!-- 36 ─ The requirement -->
+<section class="slide" data-title="The requirement" data-section="Let's try it">
+  <p class="eyebrow">requirements/car-sharing.md</p>
+  <h2>The requirement.</h2>
+  <p class="sub">A simple car-sharing app for one city. A driver can:</p>
+  <div class="spacer"></div>
+  <div class="grid-2" style="row-gap:0">
+    <div class="num-list">
+      <div>See the available cars on a map, with their fuel or battery level</div>
+      <div>Reserve a car for a short time, free of charge</div>
+      <div>Unlock the car when standing next to it</div>
+    </div>
+    <div class="num-list" style="counter-reset:n 3">
+      <div>Drive, and park on the way without ending the rental</div>
+      <div>End the rental only inside the service area</div>
+      <div>Pay by the minute, and see a receipt at the end</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="small faint">Not now: registration, real payments, real maps. Technology: one self-contained HTML file. That's all the agent gets; the grilling finds the details.</p>
+  <aside class="notes"><p>Short on purpose. How long is a reservation? How near is "next to it"? What does a minute cost? Those are the grilling's questions.</p></aside>
+</section>
+
+<!-- 37 ─ Click through -->
+<section class="slide" data-title="Click through" data-section="Let's try it">
+  <p class="eyebrow">Let's try it</p>
+  <h2>Seven commands, one requirement.</h2>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:34%">Type</th><th>Look at</th></tr>
+    <tr><td class="m">/setup-matt-pocock-skills</td><td>docs/agents/, and the “Agent skills” part of AGENTS.md</td></tr>
+    <tr><td class="m">/grill-with-docs</td><td>10 questions, then: quick result or keep going?</td></tr>
+    <tr><td class="m">/to-spec</td><td>.scratch/&lt;feature&gt;/spec.md</td></tr>
+    <tr><td class="m">/to-tickets</td><td>The slices, before you approve them</td></tr>
+    <tr><td class="m">/implement</td><td>Failing test → passing test, then apps/&lt;feature&gt;/index.html</td></tr>
+    <tr><td class="m">/code-review main</td><td>Rules and spec, reported separately</td></tr>
+    <tr><td class="m">/retro</td><td>One improvement to the setup</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p>Run <code>/implement</code> once per ticket, in a fresh session, and close the ticket by hand afterwards.</p>
+  </aside>
+</section>
+
+<!-- 38 ─ The rate of feedback -->
+<section class="slide" data-title="The rate of feedback" data-section="">
+  <p class="eyebrow">One last line</p>
+  <div class="spacer"></div>
+  <p class="statement">“The rate of feedback is your <span class="hl">speed limit</span>.”</p>
+  <p class="attrib">Hunt &amp; Thomas · The Pragmatic Programmer · quoted in Matt Pocock's README</p>
+  <div class="spacer"></div>
+  <div class="title-meta" style="font-size:15px">
+    <div><b>github.com/mattpocock/skills</b>The skills</div>
+    <div><b>aihero.dev/skills</b>Docs</div>
+    <div><b>facilitator/matt-pocock-skills-analysis.md</b>Our analysis</div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The agent can only go as fast as its feedback. Grilling, tickets, tests, review and retro are all feedback. Questions?</p>
+  </aside>
+</section>
+
+      <div class="deck-footer" id="deck-footer" aria-hidden="true"><span>Engineering, not vibe coding</span><span class="section" id="footer-section"></span><span class="count" id="footer-count"></span></div>
+    </main>
+  </div>
+
+  <div id="notes-panel" hidden aria-label="Speaker notes">
+    <div id="notes-body"></div>
+    <div class="notes-side">
+      <span>Elapsed</span>
+      <span class="clock" id="clock">00:00</span>
+      <button type="button" id="clock-reset">Reset timer</button>
+      <span>Slide <b id="notes-count"></b></span>
+      <span>Next: <span class="next-title" id="notes-next"></span></span>
+    </div>
+  </div>
+</div>
+
+<div class="controls" aria-label="Slide controls">
+  <button type="button" data-act="prev" aria-label="Previous slide">‹</button>
+  <button type="button" data-act="next" aria-label="Next slide">›</button>
+  <button type="button" data-act="notes" title="Speaker notes (N)">Notes</button>
+  <button type="button" data-act="overview" title="Overview (O)">Grid</button>
+  <button type="button" data-act="theme" title="Light / dark (T)">Theme</button>
+  <button type="button" data-act="help" title="Shortcuts (?)">?</button>
+</div>
+
+<div id="overview" hidden role="dialog" aria-label="Slide overview"><h2>All slides · click to jump · Esc to close</h2><div class="ov-grid" id="ov-grid"></div></div>
+
+<div id="help" hidden role="dialog" aria-label="Keyboard shortcuts">
+  <div class="help-card">
+    <h2>Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>→</kbd> <kbd>Space</kbd> <kbd>PgDn</kbd></dt><dd>Next slide</dd>
+      <dt><kbd>←</kbd> <kbd>PgUp</kbd></dt><dd>Previous slide</dd>
+      <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>First / last slide</dd>
+      <dt><kbd>N</kbd></dt><dd>Speaker notes and timer</dd>
+      <dt><kbd>O</kbd></dt><dd>Overview grid</dd>
+      <dt><kbd>F</kbd></dt><dd>Fullscreen</dd>
+      <dt><kbd>T</kbd></dt><dd>Light / dark theme</dd>
+      <dt><kbd>?</kbd></dt><dd>This help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close overlays</dd>
+    </dl>
+    <p class="muted" style="margin:14px 0 0; font-size:13px">Deep link with <span class="mono">#/7</span> · print to PDF for handouts (one slide per page)</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var deck = document.getElementById('deck');
+  var wrap = document.getElementById('stage-wrap');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll(':scope > .slide'));
+  var total = slides.length;
+  var current = -1;
+  var progress = document.querySelector('.progress > i');
+  var footer = document.getElementById('deck-footer');
+  var footerCount = document.getElementById('footer-count');
+  var footerSection = document.getElementById('footer-section');
+  var notesPanel = document.getElementById('notes-panel');
+  var overview = document.getElementById('overview');
+  var help = document.getElementById('help');
+
+  /* theme: follows the OS until toggled; the choice is remembered when storage allows */
+  try { var saved = localStorage.getItem('deck.theme'); if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved); } catch (e) {}
+  function effectiveTheme() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function toggleTheme() {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('deck.theme', next); } catch (e) {}
+  }
+
+  /* fit the 1280×720 stage into the available area */
+  function fit() {
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    var s = Math.min(w / 1280, h / 720);
+    deck.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+
+  function slideFromHash() {
+    var m = /^#\/?(\d+)$/.exec(location.hash || '');
+    return m ? Math.max(0, Math.min(total - 1, parseInt(m[1], 10) - 1)) : 0;
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === current) return;
+    if (current >= 0) { slides[current].classList.remove('active'); slides[current].setAttribute('aria-hidden', 'true'); }
+    current = n;
+    var s = slides[n];
+    s.classList.add('active');
+    s.removeAttribute('aria-hidden');
+    progress.style.width = ((n + 1) / total * 100) + '%';
+    footerCount.textContent = String(n + 1).padStart(2, '0') + ' / ' + total;
+    footerSection.textContent = s.getAttribute('data-section') || '';
+    footer.classList.toggle('hide', s.classList.contains('title-slide'));
+    var hash = '#/' + (n + 1);
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+    document.title = (s.getAttribute('data-title') || 'Slide') + ' · Engineering, not vibe coding';
+    renderNotes();
+    if (!overview.hidden) markOverview();
+  }
+  function next() { go(current + 1); }
+  function prev() { go(current - 1); }
+
+  /* speaker notes + timer */
+  var startedAt = Date.now();
+  function renderNotes() {
+    if (notesPanel.hidden) return;
+    var s = slides[current];
+    var notes = s.querySelector('.notes');
+    document.getElementById('notes-body').innerHTML = notes ? notes.innerHTML : '<p>No notes for this slide.</p>';
+    document.getElementById('notes-count').textContent = (current + 1) + ' / ' + total;
+    var nx = slides[current + 1];
+    document.getElementById('notes-next').textContent = nx ? nx.getAttribute('data-title') : '(end)';
+  }
+  function toggleNotes() {
+    notesPanel.hidden = !notesPanel.hidden;
+    renderNotes();
+    fit();
+  }
+  function tick() {
+    var sec = Math.floor((Date.now() - startedAt) / 1000);
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+    document.getElementById('clock').textContent = (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+  setInterval(tick, 1000);
+  document.getElementById('clock-reset').addEventListener('click', function () { startedAt = Date.now(); tick(); });
+
+  /* overview grid (built lazily from clones of the slides) */
+  var built = false;
+  function buildOverview() {
+    var grid = document.getElementById('ov-grid');
+    slides.forEach(function (s, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'thumb';
+      btn.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + s.getAttribute('data-title'));
+      var frame = document.createElement('span');
+      frame.className = 'thumb-frame';
+      var copy = s.cloneNode(true);
+      copy.classList.add('active');
+      copy.removeAttribute('aria-hidden');
+      Array.prototype.forEach.call(copy.querySelectorAll('.notes'), function (n) { n.remove(); });
+      Array.prototype.forEach.call(copy.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+      Array.prototype.forEach.call(copy.querySelectorAll('marker'), function (mk, k) { mk.setAttribute('id', 'ov' + i + 'm' + k); });
+      Array.prototype.forEach.call(copy.querySelectorAll('[marker-end]'), function (p) {
+        var mk = copy.querySelector('marker'); if (mk) p.setAttribute('marker-end', 'url(#' + mk.id + ')');
+      });
+      frame.appendChild(copy);
+      var label = document.createElement('span');
+      label.className = 'thumb-label';
+      label.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b>';
+      label.appendChild(document.createTextNode(s.getAttribute('data-title') || ''));
+      btn.appendChild(frame);
+      btn.appendChild(label);
+      btn.addEventListener('click', function () { go(i); closeOverview(); });
+      grid.appendChild(btn);
+    });
+    built = true;
+  }
+  function markOverview() {
+    Array.prototype.forEach.call(document.querySelectorAll('.thumb'), function (t, i) { t.classList.toggle('current', i === current); });
+  }
+  function openOverview() {
+    if (!built) buildOverview();
+    overview.hidden = false;
+    markOverview();
+    var cur = document.querySelectorAll('.thumb')[current];
+    if (cur) { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'center' }); }
+  }
+  function closeOverview() { overview.hidden = true; }
+  function toggleOverview() { if (overview.hidden) openOverview(); else closeOverview(); }
+
+  function toggleHelp() { help.hidden = !help.hidden; }
+  function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (root.requestFullscreen) root.requestFullscreen();
+    } catch (e) {}
+  }
+
+  /* keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    var k = e.key;
+    if (k === 'Escape') { closeOverview(); help.hidden = true; return; }
+    if (k === '?') { toggleHelp(); e.preventDefault(); return; }
+    if (!overview.hidden && (k === 'Enter')) { closeOverview(); return; }
+    switch (k) {
+      case 'ArrowRight': case 'PageDown': case ' ': case 'Spacebar': next(); break;
+      case 'ArrowLeft': case 'PageUp': prev(); break;
+      case 'ArrowDown': if (!overview.hidden) next(); else return; break;
+      case 'ArrowUp': if (!overview.hidden) prev(); else return; break;
+      case 'Home': go(0); break;
+      case 'End': go(total - 1); break;
+      case 'n': case 'N': toggleNotes(); break;
+      case 'o': case 'O': toggleOverview(); break;
+      case 'f': case 'F': toggleFullscreen(); break;
+      case 't': case 'T': toggleTheme(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  /* on-screen controls */
+  document.querySelector('.controls').addEventListener('click', function (e) {
+    var act = e.target && e.target.getAttribute('data-act');
+    if (!act) return;
+    ({ prev: prev, next: next, notes: toggleNotes, overview: toggleOverview, theme: toggleTheme, help: toggleHelp })[act]();
+    e.target.blur();
+  });
+  help.addEventListener('click', function (e) { if (e.target === help) help.hidden = true; });
+
+  /* touch swipe */
+  var tx = null, ty = null;
+  wrap.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+  wrap.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) next(); else prev(); }
+    tx = ty = null;
+  }, { passive: true });
+
+  /* on-screen controls appear while the pointer moves, then fade */
+  var uiTimer = null;
+  function showUi() {
+    document.body.classList.add('show-ui');
+    clearTimeout(uiTimer);
+    uiTimer = setTimeout(function () { document.body.classList.remove('show-ui'); }, 2500);
+  }
+  document.addEventListener('mousemove', showUi);
+  document.addEventListener('touchstart', showUi, { passive: true });
+
+  window.addEventListener('hashchange', function () { go(slideFromHash()); });
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+
+  slides.forEach(function (s) { s.setAttribute('aria-hidden', 'true'); });
+  fit();
+  go(slideFromHash());
+})();
+</script>
+<script>
+/* Show-of-hands survey: counts per question, share of the room, remembered in this browser. */
+(function () {
+  'use strict';
+  var slide = document.getElementById('survey');
+  if (!slide) return;
+  var KEY = 'deck.survey.skills.v1';
+  var room = slide.querySelector('[data-sv-room]');
+  var rows = Array.prototype.slice.call(slide.querySelectorAll('[data-sv]'));
+  function clean(v) { var n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : n; }
+  function render() {
+    var total = clean(room.value);
+    rows.forEach(function (row) {
+      var n = clean(row.querySelector('[data-sv-count]').value);
+      var pct = total ? Math.min(100, Math.round(n / total * 100)) : 0;
+      row.querySelector('[data-sv-pct]').textContent = total ? pct + '%' : '–';
+      row.querySelector('.sv-bar > i').style.width = pct + '%';
+    });
+    try { localStorage.setItem(KEY, JSON.stringify({ room: total, counts: rows.map(function (r) { return clean(r.querySelector('[data-sv-count]').value); }) })); } catch (e) { /* not remembered */ }
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved) { room.value = clean(saved.room); rows.forEach(function (r, i) { r.querySelector('[data-sv-count]').value = clean((saved.counts || [])[i]); }); }
+  } catch (e) { /* ignore */ }
+  slide.addEventListener('click', function (e) {
+    var step = e.target.getAttribute('data-sv-step');
+    if (step) {
+      var input = e.target.closest('[data-sv]').querySelector('[data-sv-count]');
+      input.value = Math.max(0, clean(input.value) + parseInt(step, 10));
+      e.target.blur(); render();
+    }
+    if (e.target.hasAttribute('data-sv-reset')) {
+      room.value = 0; rows.forEach(function (r) { r.querySelector('[data-sv-count]').value = 0; });
+      e.target.blur(); render();
+    }
+  });
+  slide.addEventListener('input', render);
+  /* Enter leaves the number field, so the arrow keys move between slides again */
+  slide.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+  render();
+})();
+</script>
+</body>
+</html>
