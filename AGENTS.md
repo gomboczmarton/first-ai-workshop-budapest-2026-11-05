@@ -1,0 +1,61 @@
+# Project purpose
+
+This repository contains presentation and workshop material for learning
+AI-assisted software development. Participants build a car-sharing service from
+scratch to understand basic concepts through a practical, incremental example.
+Favor small, explainable steps and workshop-ready examples over production scope.
+
+Read `requirements/car-sharing.md` before changing the car-sharing example.
+Presentation material lives in `presentation/`.
+
+## Agent skills
+
+### Issue tracker
+
+Use local Markdown files for specs, tickets, plans, and work discussions.
+Before creating, reading, or updating these artifacts, read
+`docs/agents/issue-tracker.md`. Treat skill instructions to publish an issue or
+comment as local file operations, not GitHub Issues or another remote tracker.
+Use remote publishing only when the user explicitly requests it.
+
+### Triage labels
+
+Record triage roles locally using the vocabulary in
+`docs/agents/triage-labels.md`; read it before triaging a ticket.
+
+### Domain docs
+
+Use a single-context domain model. Before domain exploration or design work, read
+`docs/agents/domain.md` for glossary and architectural decision conventions.
+
+### Live-demo grilling
+
+For `grill-with-docs` and the `grilling` it invokes, ask at most 10 substantive
+questions across all rounds of the same interview. Keep a cumulative count;
+follow-up questions count too, and switching skills or rounds does not reset it.
+This project-specific timebox replaces the upstream unlimited interview.
+
+After the tenth answer, if questions remain, use `ask_user` to ask
+"Quick result or keep grilling?" with choices `Quick result (Recommended)` and
+`Keep grilling`. This checkpoint is outside the substantive-question count.
+Continue beyond 10 only when the user explicitly selects `Keep grilling`.
+If the interview is complete sooner, finish without padding the question count.
+
+When the user selects `Quick result`, list every remaining open question with
+the answer you will assume, then produce the local Markdown spec with those
+question-answer pairs in an explicit `## Assumptions` section. Distinguish
+assumptions from user-confirmed decisions; do not record them as settled glossary
+definitions or ADRs. The quick-result choice authorizes drafting the spec, not
+implementing it.
+
+## Maintaining project customizations
+
+Keep project-specific settings in this file and its linked reference documents.
+Keep installed skill definitions unchanged so upstream upgrades remain possible.
+When the user agrees to a durable project convention, update its authoritative
+document rather than duplicating it across skills.
+
+Use `writing-for-agents` when editing agent instructions. Keep this file focused
+on project purpose and short, task-triggered pointers; put detailed conventions
+in linked documents. Use `retro` for session retrospectives that identify useful
+instruction changes, and revise or remove stale guidance as the project evolves.
