@@ -89,16 +89,22 @@ def context_window():
 
 def skill_subagent():
     b = []
-    b.append(box(30, 50, 260, 120, 'yellow', 'main agent', 'one context'))
-    b.append(box(370, 30, 220, 60, 'purple', 'skill', 'SKILL.md: a recipe'))
-    b.append(arrow('M 366 60 L 294 80', 'M'))
-    b.append(text(330, 46, 'loaded in', 13, 'dim', 'middle'))
-    b.append(box(370, 130, 220, 70, 'blue', 'subagent', 'fresh, own context'))
-    b.append(arrow('M 294 135 L 366 148', 'M'))
-    b.append(arrow('M 366 186 L 294 160', 'M'))
-    b.append(text(330, 126, 'a task', 13, 'dim', 'middle'))
-    b.append(text(480, 236, 'only a summary comes back', 14, 'dim', 'middle'))
-    return svg('skill', 760, 260, ''.join(b), 'A skill is a recipe loaded into the main agent. A subagent is a fresh helper with its own context that returns only a summary.')
+    b.append(rect(16, 100, 190, 110, 'yellow'))
+    b.append(text(111, 150, 'main', 22, 'ink', 'middle', weight=700))
+    b.append(text(111, 178, 'agent', 22, 'ink', 'middle', weight=700))
+    b.append(rect(300, 20, 200, 80, 'purple'))
+    b.append(text(400, 58, 'skill', 22, 'ink', 'middle', weight=700))
+    b.append(text(400, 84, 'SKILL.md', 15, 'dim', 'middle'))
+    b.append(arrow('M 296 70 L 212 120', 'M'))
+    b.append(text(250, 76, 'loaded', 15, 'dim', 'middle'))
+    b.append(rect(300, 200, 200, 80, 'blue'))
+    b.append(text(400, 238, 'subagent', 22, 'ink', 'middle', weight=700))
+    b.append(text(400, 264, 'own context', 15, 'dim', 'middle'))
+    b.append(arrow('M 212 180 L 296 222', 'M'))
+    b.append(arrow('M 296 262 L 212 205', 'M'))
+    b.append(text(160, 268, 'summary back', 15, 'dim', 'middle'))
+    b.append(text(258, 184, 'task', 15, 'dim', 'middle'))
+    return svg('skill', 520, 300, ''.join(b), 'A skill is a recipe loaded into the main agent. A subagent is a fresh helper with its own context that returns only a summary.')
 
 
 def harness():
