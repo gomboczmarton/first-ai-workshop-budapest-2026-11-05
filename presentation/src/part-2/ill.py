@@ -103,13 +103,13 @@ def skill_subagent():
 
 def harness():
     b = []
-    b.append(rect(40, 30, 840, 220, 'blue', rx=110))
-    b.append(text(460, 62, 'harness: the riverbed', 16, 'blue', 'middle', weight=600))
-    b.append(box(370, 105, 180, 70, 'purple', 'model'))
-    items = [('AGENTS.md', 120, 120), ('skills', 120, 200), ('tools · MCP', 700, 120), ('checks · CI', 700, 200), ('review · you', 460, 225)]
-    for label, x, y in items:
-        b.append(text(x + 40, y, label, 15, 'ink', 'middle'))
-    return svg('harness', 920, 270, ''.join(b), 'The harness surrounds the model: AGENTS.md, skills, tools and MCP, checks and CI, and human review.')
+    b.append(rect(14, 14, 532, 300, 'blue', rx=150))
+    b.append(text(280, 62, 'harness', 24, 'blue', 'middle', weight=700))
+    b.append(box(200, 138, 160, 64, 'purple', 'model', size=24))
+    for label, x, y in [('AGENTS.md', 110, 120), ('skills', 110, 230), ('tools · MCP', 450, 120),
+                        ('checks · CI', 450, 230), ('review · you', 280, 270)]:
+        b.append(text(x, y, label, 20, 'ink', 'middle', weight=600))
+    return svg('harness', 560, 328, ''.join(b), 'The harness surrounds the model: AGENTS.md, skills, tools and MCP, checks and CI, and human review.')
 
 
 def verify_eval():
