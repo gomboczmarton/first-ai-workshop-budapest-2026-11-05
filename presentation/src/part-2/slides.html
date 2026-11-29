@@ -78,12 +78,16 @@
 <!-- 6 ─ Agent -->
 <section class="slide" data-title="Agent" data-section="Key terms">
   <p class="eyebrow">Agent · tool · MCP</p>
-  <h2>An agent is an LLM in a loop,<br>with tools.</h2>
+  <h2>An <span class="hl">agent</span> is an LLM in a loop,<br>with tools.</h2>
+  <p class="sub" style="font-size:21px">A workflow follows predefined code paths. An agent directs its own process and tool use: “LLMs using tools based on environmental feedback in a loop.”</p>
   <div class="spacer"></div>
-  <div style="max-width:960px">{{ILL:agent-loop}}</div>
+  <div style="max-width:760px">{{ILL:agent-loop}}</div>
   <div class="spacer"></div>
+  <p class="xs" style="margin:0"><b>MCP</b> <span class="muted">· Model Context Protocol: an open standard for connecting AI tools to our data sources and systems.</span></p>
+  <p class="xs faint mono" style="margin:6px 0 0">Anthropic: “Building effective agents”, Dec 2024 · “Introducing the Model Context Protocol”, Nov 2024</p>
   <aside class="notes">
-    <p><strong>[~1 min]</strong> Copilot agent mode and Claude Code both work like this. MCP (Model Context Protocol) is the standard way to plug more tools and data into an agent.</p>
+    <p><strong>[~1.5 min]</strong> Copilot agent mode and Claude Code both work like this: the model picks the next step, calls a tool, reads the result, and repeats until the goal is met. Anthropic's advice: use the simplest thing that works; a fixed workflow is often enough, an agent is for open-ended tasks.</p>
+    <p>MCP is how we plug in more tools and data: a Jira, a database, a documentation server, behind one standard interface.</p>
   </aside>
 </section>
 
