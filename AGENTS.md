@@ -6,7 +6,7 @@ scratch to understand basic concepts through a practical, incremental example.
 Favor small, explainable steps and workshop-ready examples over production scope.
 
 Read `requirements/car-sharing.md` before changing the car-sharing example.
-Its screens are sketched in `requirements/car-sharing-mockup.html`.
+Its screens are SVG mockups in `requirements/mockups/`, its flows Mermaid diagrams.
 Presentation material lives in `presentation/`.
 
 ## Getting started
@@ -18,6 +18,12 @@ command here.
 
 Skills live in `.github/skills/`. If your agent cannot run a skill by its name,
 read `.github/skills/<name>/SKILL.md` and follow it.
+
+## Implementing and verifying
+
+When implementing (`implement`, `tdd`), run the `verify` skill after every
+red→green step and before every commit. A ticket is done only when its verify
+command passes. Before writing code, read `CODING_STANDARDS.md`.
 
 ## Agent skills
 

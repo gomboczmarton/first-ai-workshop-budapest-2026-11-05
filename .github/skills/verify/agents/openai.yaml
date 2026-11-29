@@ -1,0 +1,5 @@
+interface:
+  display_name: "Verify"
+  short_description: "Build, start and run every deterministic check; fix until green"
+policy:
+  allow_implicit_invocation: true

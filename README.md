@@ -21,9 +21,9 @@ HTML source rather than running the presentation.
 ## Starting specification
 
 The hands-on starts from [car-sharing requirements](requirements/car-sharing.md):
-twelve short points for drivers and an operator, and a
-[mockup of the screens](requirements/car-sharing-mockup.html). They are short on
-purpose: the grilling finds the details. The first live feature is "see the
+twelve requirements for drivers and an operator, with acceptance criteria,
+Mermaid flow diagrams and SVG mockups of the screens. The grilling sharpens
+them into a spec. The first live feature is "see the
 available cars", built as a walking skeleton.
 
 ## Workshop workflow
