@@ -1,0 +1,431 @@
+<!-- 1 ─ Title -->
+<section class="slide title-slide" data-title="From requirement to PR" data-section="">
+  <div>
+    <p class="eyebrow"><span class="dot"></span>#1 AI workshop @ Budapest · part 2</p>
+    <h1>From requirement<br>to pull request.</h1>
+    <p class="sub">Key terms, one real feature end to end, and how we work.</p>
+  </div>
+  <div class="title-meta">
+    <div><b>Marton Gombocz</b>Senior Full Stack Engineer @ Product On Board / SkyByte Team</div>
+    <div><b>github.com/gomboczmarton</b>first-ai-workshop-budapest-2026-11-05</div>
+  </div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Last time: why engineering, not vibe coding, and Matt Pocock's skills. Today: the words we use, then a real feature in your own stack, up to a pull request.</p>
+  </aside>
+</section>
+
+<!-- 2 ─ Today -->
+<section class="slide" data-title="Today" data-section="Today">
+  <p class="eyebrow">Today · 2 hours</p>
+  <h2>Today.</h2>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:16%">Time</th><th>What</th></tr>
+    <tr><td class="m">5′</td><td>Check-in and agenda</td></tr>
+    <tr><td class="m">short</td><td>Key terms</td></tr>
+    <tr><td class="m">55′</td><td>Hands-on: one feature, all the way to the PR</td></tr>
+    <tr><td class="m">20–30′</td><td>Our own AI SDLC</td></tr>
+    <tr><td class="m">30′</td><td>Talks, January, Q&amp;A</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Operative notes first. The key terms are quick: one slide each.</p>
+  </aside>
+</section>
+
+<!-- 3 ─ 01 · Key terms -->
+<section class="slide section-slide" data-title="01 · Key terms" data-section="Key terms">
+  <p class="big-num">01</p>
+  <h2>Key terms</h2>
+  <p class="sub">The words we use for AI in our SDLC.</p>
+  <aside class="notes"><p>One idea per slide, one picture each.</p></aside>
+</section>
+
+<!-- 4 ─ LLM -->
+<section class="slide" data-title="LLM" data-section="Key terms">
+  <p class="eyebrow">LLM · token · context window</p>
+  <h2>An LLM predicts the next token.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2">
+    <div class="num-list">
+      <div><span><b>LLM</b> <span class="muted">· large language model: text in, the most likely next token out</span></span></div>
+      <div><span><b>Token</b> <span class="muted">· a piece of a word; what we pay for and count</span></span></div>
+      <div><span><b>Context window</b> <span class="muted">· how many tokens it can see at once</span></span></div>
+    </div>
+    <div class="num-list" style="counter-reset:n 3">
+      <div><span><b>Probabilistic</b> <span class="muted">· the same prompt can give a different answer</span></span></div>
+      <div><span><b>Hallucination</b> <span class="muted">· a confident answer that is wrong</span></span></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Everything else today follows from two facts: it predicts, and it doesn't always give the same answer. That's why we verify.</p>
+  </aside>
+</section>
+
+<!-- 5 ─ Prompt and context -->
+<section class="slide" data-title="Prompt and context" data-section="Key terms">
+  <p class="eyebrow">Prompt · context</p>
+  <h2>The prompt is what you type.<br>The context is everything it sees.</h2>
+  <div class="spacer"></div>
+  {{ILL:context}}
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Context engineering: putting the right things in the window, and keeping the rest out. A long session fills up and gets less sharp, so one task per session.</p>
+  </aside>
+</section>
+
+<!-- 6 ─ Agent -->
+<section class="slide" data-title="Agent" data-section="Key terms">
+  <p class="eyebrow">Agent · tool · MCP</p>
+  <h2>An agent is an LLM in a loop,<br>with tools.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:960px">{{ILL:agent-loop}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Copilot agent mode and Claude Code both work like this. MCP (Model Context Protocol) is the standard way to plug more tools and data into an agent.</p>
+  </aside>
+</section>
+
+<!-- 7 ─ Skill and subagent -->
+<section class="slide" data-title="Skill and subagent" data-section="Key terms">
+  <p class="eyebrow">Skill · subagent</p>
+  <h2>A skill is a recipe.<br>A subagent is a fresh helper.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:820px">{{ILL:skill-subagent}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> A skill is a <code>SKILL.md</code> file: written steps the agent loads when it needs them. A subagent starts with an empty context, does one job and returns a summary. <code>code-review</code> runs two subagents: one for our standards, one for the spec.</p>
+  </aside>
+</section>
+
+<!-- 8 ─ Harness -->
+<section class="slide" data-title="Harness" data-section="Key terms">
+  <p class="eyebrow">Harness</p>
+  <h2>We build the riverbed together.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:960px">{{ILL:harness}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> The harness is everything around the model that steers the work: instructions, skills, tools, checks, review. Two levels of development: the app, and the harness.</p>
+  </aside>
+</section>
+
+<!-- 9 ─ Guardrails -->
+<section class="slide" data-title="Guardrails" data-section="Key terms">
+  <p class="eyebrow">Guardrail · human in the loop</p>
+  <h2>Guardrails stop a bad change<br>before it lands.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2">
+    <div>
+      <p class="label">For the agent</p>
+      <div class="num-list">
+        <div>Tests, linters, type checks</div>
+        <div>Pre-commit hooks, CI</div>
+        <div>Permissions: what it may run</div>
+      </div>
+    </div>
+    <div>
+      <p class="label">For us</p>
+      <div class="num-list">
+        <div>A person starts every step</div>
+        <div>A person reviews every change</div>
+        <div>Prompt injection: data is never an instruction</div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Prompt injection: instructions hidden in a web page, a ticket or a file. The agent must treat them as data.</p>
+  </aside>
+</section>
+
+<!-- 10 ─ Verification and evaluation -->
+<section class="slide" data-title="Verification and evaluation" data-section="Key terms">
+  <p class="eyebrow">Verification · evaluation</p>
+  <h2>Verify the code.<br>Evaluate the agent.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:700px">{{ILL:verify-eval}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> Verification is deterministic: the same input always gives the same pass or fail. That's how we check the agent's code. Evaluation measures how well the agent or the model does over many runs: a success rate, not a yes or no.</p>
+  </aside>
+</section>
+
+<!-- 11 ─ RAG -->
+<section class="slide" data-title="RAG" data-section="Key terms">
+  <p class="eyebrow">RAG</p>
+  <h2>Retrieve first, then answer.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:960px">{{ILL:rag}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~1 min]</strong> RAG, retrieval-augmented generation: the answer is grounded in our own documents, not only in what the model learned. A coding agent does a simple form of it when it searches and reads our repo.</p>
+  </aside>
+</section>
+
+<!-- 12 ─ 02 · Hands-on -->
+<section class="slide section-slide" data-title="02 · Hands-on" data-section="Hands-on">
+  <p class="big-num">02</p>
+  <h2>One feature,<br>all the way to the PR.</h2>
+  <p class="sub">In your own stack. Do it with me, or watch and try later.</p>
+  <aside class="notes"><p><strong>[55 min]</strong> I do every step on the projector.</p></aside>
+</section>
+
+<!-- 13 ─ Get the repo -->
+<section class="slide" data-title="Get the repo" data-section="Hands-on">
+  <p class="eyebrow">Step 1</p>
+  <h2>Your own repo, from the template.</h2>
+  <div class="spacer"></div>
+  <div class="row" style="gap:48px; align-items:center">
+    <div class="col">
+      <div class="num-list">
+        <div><span><b>Use this template</b> <span class="muted">· on GitHub</span></span></div>
+        <div>Clone your new repo</div>
+        <div>Open it in VS Code, Copilot in agent mode</div>
+      </div>
+    </div>
+    <pre class="term" style="flex:1"><span class="d"># inside: ready to use</span>
+.github/skills/   <span class="d">Matt's skills + /onboard</span>
+AGENTS.md         <span class="d">our rules</span>
+docs/agents/      <span class="d">local tickets</span>
+requirements/     <span class="d">requirements + mockup</span></pre>
+  </div>
+  <div class="spacer"></div>
+  <p class="xs faint mono">github.com/gomboczmarton/first-ai-workshop-budapest-2026-11-05</p>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> Your own repo means your own PR. The skills are already set up: specs and tickets are local Markdown files in <code>.scratch/</code>.</p>
+  </aside>
+</section>
+
+<!-- 14 ─ Onboard -->
+<section class="slide" data-title="Onboard" data-section="Hands-on">
+  <p class="eyebrow">Step 2 · <span class="cmd">/onboard</span></p>
+  <h2>Pick your stack.</h2>
+  <div class="spacer"></div>
+  <div class="chips">
+    <span class="chip">Java · Spring Boot · Testcontainers</span>
+    <span class="chip">Node.js · NestJS</span>
+    <span class="chip">Python · FastAPI</span>
+    <span class="chip">Angular</span>
+    <span class="chip">iOS · Swift</span>
+    <span class="chip">C++ · CMake</span>
+    <span class="chip">other</span>
+  </div>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:38%">It writes</th><th>What for</th></tr>
+    <tr><td class="m">docs/agents/stack.md</td><td>How to build, run and test, and the one verify command</td></tr>
+    <tr><td class="m">CODING_STANDARDS.md</td><td>A starter: the judgement calls <span class="cmd">/code-review</span> checks</td></tr>
+    <tr><td class="m">AGENTS.md</td><td>A pointer to both</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> Backend, frontend or full stack: pick the role too. Frontend-only and mobile developers work against a mock API. My example: Java, Spring Boot, Testcontainers and Angular. It only writes configuration: the code comes in the first ticket.</p>
+  </aside>
+</section>
+
+<!-- 15 ─ The requirement -->
+<section class="slide" data-title="The requirement" data-section="Hands-on">
+  <p class="eyebrow">requirements/car-sharing.md · mockup</p>
+  <h2>A car-sharing service.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="row-gap:0">
+    <div>
+      <p class="label">Driver</p>
+      <div class="num-list">
+        <div>Sign up and sign in</div>
+        <div><b>See the available cars</b></div>
+        <div>Reserve, report damage, unlock</div>
+        <div>Drive, park, end inside the area</div>
+        <div>Pay by the minute, receipt, history</div>
+      </div>
+    </div>
+    <div>
+      <p class="label">Operator</p>
+      <div class="num-list" style="counter-reset:n 5">
+        <div>The fleet and its status</div>
+        <div>Maintenance on and off</div>
+        <div>Damage reports</div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="small faint">Today live: <b>see the available cars</b>. The rest is yours to play with.</p>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> Open the mockup next to it: <code>requirements/car-sharing-mockup.html</code>. A training example in the style of MOL Limo, not their real rules.</p>
+  </aside>
+</section>
+
+<!-- 16 ─ The flow -->
+<section class="slide" data-title="The flow" data-section="Hands-on">
+  <p class="eyebrow">Step 3</p>
+  <h2>Seven commands to the PR.</h2>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:38%">Type</th><th>Look at</th></tr>
+    <tr><td class="m">/onboard</td><td>docs/agents/stack.md: your stack and the verify command</td></tr>
+    <tr><td class="m">/grill-with-docs requirements/car-sharing.md</td><td>10 questions, then: quick result or keep grilling?</td></tr>
+    <tr><td class="m">/to-spec</td><td>.scratch/&lt;feature&gt;/spec.md</td></tr>
+    <tr><td class="m">/to-tickets</td><td>Vertical slices; 01 is the walking skeleton</td></tr>
+    <tr><td class="m">/implement 01</td><td>Red → green, then the verify command</td></tr>
+    <tr><td class="m">/code-review main</td><td>Our standards and the spec, side by side</td></tr>
+    <tr><td class="m">/pr</td><td>The PR description; you open the PR</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[the rest of the 55 min]</strong> One ticket per session: open a new chat for <code>/implement</code>. Close the ticket by hand: <code>Status: resolved</code>.</p>
+  </aside>
+</section>
+
+<!-- 17 ─ Vertical slices -->
+<section class="slide" data-title="Vertical slices" data-section="Hands-on">
+  <p class="eyebrow">Vertical slice · walking skeleton</p>
+  <h2>Cut through every layer,<br>thinly.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:940px">{{ILL:vertical-slice}}</div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> Not "first the whole database, then the whole API". Ticket 01 shows the available cars from the database, through the API, on the screen, with tests. It also sets up the backend, the frontend, the test runs, the verify command and the coding standards. Every later ticket is another thin slice.</p>
+  </aside>
+</section>
+
+<!-- 18 ─ Verification -->
+<section class="slide" data-title="Verification" data-section="Hands-on">
+  <p class="eyebrow">Verification · deterministic checks</p>
+  <h2>One command decides<br>whether it's done.</h2>
+  <div class="spacer"></div>
+  <div style="max-width:960px">{{ILL:verify-pipeline}}</div>
+  <div class="spacer"></div>
+  <p class="small muted">The agent runs it after every step. CI runs the same command on the PR.</p>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> Deterministic: same code, same result, no opinion involved. "It works on my machine" becomes "verify passes". Testcontainers starts a real database for the integration tests.</p>
+  </aside>
+</section>
+
+<!-- 19 ─ Coding standards -->
+<section class="slide" data-title="Coding standards" data-section="Hands-on">
+  <p class="eyebrow">CODING_STANDARDS.md</p>
+  <h2>Write a rule down once.<br>Check it on every change.</h2>
+  <div class="spacer"></div>
+  <div class="pair"><span><span class="k">A judgement call</span>"No business logic in controllers"</span><span class="ar">→</span><span><span class="cmd">CODING_STANDARDS.md</span>, read by <span class="cmd">/code-review</span></span></div>
+  <div class="pair"><span><span class="k">A mechanical rule</span>"Formatting", "no field injection"</span><span class="ar">→</span><span>A check that fails: linter, ArchUnit, pre-commit</span></div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> <code>/onboard</code> writes a short starter. We grow it from real review findings, and <code>/retro</code> suggests what to add.</p>
+  </aside>
+</section>
+
+<!-- 20 ─ Review and PR -->
+<section class="slide" data-title="Review and PR" data-section="Hands-on">
+  <p class="eyebrow"><span class="cmd">/code-review main</span> · <span class="cmd">/pr</span></p>
+  <h2>Two reviews, then one PR.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2">
+    <div class="num-list">
+      <div><span><b>Standards</b> <span class="muted">· does it follow CODING_STANDARDS.md?</span></span></div>
+      <div><span><b>Spec</b> <span class="muted">· does it do what the ticket asked?</span></span></div>
+    </div>
+    <div class="num-list" style="counter-reset:n 2">
+      <div>You decide what to fix</div>
+      <div><span><span class="cmd">/pr</span> <span class="muted">writes the description; you open the PR</span></span></div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p><strong>[~3 min]</strong> The review only reports; it doesn't fix. A small slice gives a small PR, which a colleague can actually read.</p>
+  </aside>
+</section>
+
+<!-- 21 ─ Your turn -->
+<section class="slide" data-title="Your turn" data-section="Hands-on">
+  <p class="eyebrow">Your turn</p>
+  <div class="spacer"></div>
+  <p class="statement md">Take the next ticket.<br>New session, <span class="hl">one slice</span>, verify, PR.</p>
+  <div class="spacer"></div>
+  <aside class="notes">
+    <p>The other requirements are there to play with after the workshop.</p>
+  </aside>
+</section>
+
+<!-- 22 ─ 03 · Our own AI SDLC -->
+<section class="slide section-slide" data-title="03 · Our own AI SDLC" data-section="Our AI SDLC">
+  <p class="big-num">03</p>
+  <h2>Our own<br>AI SDLC.</h2>
+  <p class="sub">Where each piece lives in our project.</p>
+  <aside class="notes"><p><strong>[20–30 min]</strong> Live, in our own repo.</p></aside>
+</section>
+
+<!-- 23 ─ What to look at -->
+<section class="slide" data-title="What to look at" data-section="Our AI SDLC">
+  <p class="eyebrow">In our project</p>
+  <h2>What to look at.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="row-gap:0">
+    <div class="num-list">
+      <div>Verify</div>
+      <div>How the agent reads the context</div>
+      <div>Code review</div>
+      <div>CODING_STANDARDS.md</div>
+    </div>
+    <div class="num-list" style="counter-reset:n 4">
+      <div>Creating the PR</div>
+      <div>Documentation</div>
+      <div>Branch and PR structure</div>
+      <div>Readability</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="xs faint mono"><span class="todo">Placeholder</span> where each one lives in our repo</p>
+  <aside class="notes">
+    <p><strong>PLACEHOLDER.</strong> For each point: the file or command in our project, and one sentence on why it matters.</p>
+  </aside>
+</section>
+
+<!-- 24 ─ 04 · Talks and what's next -->
+<section class="slide section-slide" data-title="04 · Talks and what's next" data-section="What's next">
+  <p class="big-num">04</p>
+  <h2>Talks and<br>what's next.</h2>
+  <aside class="notes"><p><strong>[30 min]</strong></p></aside>
+</section>
+
+<!-- 25 ─ Colleague's talk -->
+<section class="slide" data-title="Colleague's talk" data-section="What's next">
+  <p class="eyebrow">A few minutes from a colleague</p>
+  <div class="spacer"></div>
+  <p class="statement md"><span class="placeholder">Talk title</span></p>
+  <p class="sub" style="margin-top:26px"><span class="placeholder">Name</span> · <span class="placeholder">Team</span></p>
+  <div class="spacer"></div>
+  <aside class="notes"><p><strong>PLACEHOLDER.</strong> Fill in on the morning of the workshop.</p></aside>
+</section>
+
+<!-- 26 ─ January -->
+<section class="slide" data-title="January" data-section="What's next">
+  <p class="eyebrow">Next session · January</p>
+  <h2>See you in January.</h2>
+  <div class="spacer"></div>
+  <div class="num-list">
+    <div><span>Presenter: <span class="placeholder">Name</span></span></div>
+    <div>Short talks: a few minutes each, from you</div>
+    <div>Send us your slides in advance</div>
+  </div>
+  <div class="spacer"></div>
+  <aside class="notes"><p><strong>PLACEHOLDER.</strong> The presenter's name, and whether a co-presenter joins.</p></aside>
+</section>
+
+<!-- 27 ─ Tell us -->
+<section class="slide" data-title="Tell us" data-section="What's next">
+  <p class="eyebrow">Your turn</p>
+  <div class="spacer"></div>
+  <p class="statement md">Tried something?<br><span class="hl">Tell us.</span></p>
+  <p class="sub" style="margin-top:26px">Show it at a session, or just talk it through with us.</p>
+  <div class="spacer"></div>
+  <aside class="notes"><p>Then questions.</p></aside>
+</section>
+
+<!-- 28 ─ Q&A -->
+<section class="slide section-slide" data-title="Q&amp;A" data-section="">
+  <h2>Questions?</h2>
+  <p class="sub">github.com/gomboczmarton/first-ai-workshop-budapest-2026-11-05</p>
+  <aside class="notes"><p>Q&amp;A.</p></aside>
+</section>

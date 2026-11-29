@@ -6,7 +6,17 @@ scratch to understand basic concepts through a practical, incremental example.
 Favor small, explainable steps and workshop-ready examples over production scope.
 
 Read `requirements/car-sharing.md` before changing the car-sharing example.
+Its screens are sketched in `requirements/car-sharing-mockup.html`.
 Presentation material lives in `presentation/`.
+
+## Getting started
+
+Each developer builds the example in their own stack. If `docs/agents/stack.md`
+does not exist yet, ask the user to run `/onboard` before writing application
+code. It records the stack, the commands and the single verify command.
+
+Skills live in `.github/skills/`. If your agent cannot run a skill by its name,
+read `.github/skills/<name>/SKILL.md` and follow it.
 
 ## Agent skills
 
@@ -27,6 +37,12 @@ Record triage roles locally using the vocabulary in
 
 Use a single-context domain model. Before domain exploration or design work, read
 `docs/agents/domain.md` for glossary and architectural decision conventions.
+
+### Code review
+
+When `code-review` briefs its two reviewers, add this line to both briefs:
+"Do not invoke /code-review or spawn additional agents: perform this review
+directly."
 
 ### Live-demo grilling
 

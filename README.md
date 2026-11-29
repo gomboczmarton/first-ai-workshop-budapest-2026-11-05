@@ -1,7 +1,7 @@
 # Engineering, not vibe coding
 
-Presentation and hands-on material for the first AI workshop in Budapest,
-November 5, 2026.
+Presentation and hands-on material for the first AI workshop in Budapest:
+part 1 on November 5, 2026, and part 2, from requirement to pull request.
 
 The workshop introduces basic concepts of AI-assisted software development by
 building a small car-sharing service from scratch. The goal is to understand
@@ -12,42 +12,29 @@ write a specification, and build in small, explainable steps.
 
 [![Opening slide: Engineering, not vibe coding](presentation/images/opening-slide.png)](presentation/matt-pocock-skills.html)
 
-Open [the self-contained slide deck](presentation/matt-pocock-skills.html)
-locally in a browser. GitHub displays the HTML source rather than running the
-presentation.
+Open the self-contained slide decks locally in a browser. GitHub displays the
+HTML source rather than running the presentation.
+
+- Part 1: [Engineering, not vibe coding](presentation/matt-pocock-skills.html)
+- Part 2: [From requirement to pull request](presentation/ai-workshop-part-2.html)
 
 ## Starting specification
 
-The workshop starts with deliberately short
-[car-sharing requirements](requirements/car-sharing.md). The embedded version
-below is a snapshot of that starting document, not a finalized specification;
-the linked file is the source of truth.
-
-<details open>
-<summary>Car sharing: starting requirements</summary>
-
-> A training example in the style of a city car-sharing service such as MOL Limo.
-> These are not MOL Limo's real requirements or rules.
-> This is the starting document for `/grill-with-docs`. It is short on purpose:
-> the grilling finds the details.
-
-We want a simple car-sharing app for one city. A driver can:
-
-1. See the available cars on a map, with their fuel or battery level.
-2. Reserve a car for a short time, free of charge.
-3. Unlock the car when standing next to it.
-4. Drive, and park on the way without ending the rental.
-5. End the rental only inside the service area.
-6. Pay by the minute, and see a receipt at the end.
-
-**Not now:** registration and ID checks, real payments, real maps and GPS.
-
-**Technology:** one self-contained HTML file. The starting requirements reference
-an architectural decision record that has not yet been added to this repository.
-
-</details>
+The hands-on starts from [car-sharing requirements](requirements/car-sharing.md):
+twelve short points for drivers and an operator, and a
+[mockup of the screens](requirements/car-sharing-mockup.html). They are short on
+purpose: the grilling finds the details. The first live feature is "see the
+available cars", built as a walking skeleton.
 
 ## Workshop workflow
+
+1. Create your own repository from this template, clone it, and open it in
+   VS Code with GitHub Copilot in agent mode.
+2. Run `/onboard`: pick your stack and role. It records how to build, run, test
+   and verify in `docs/agents/stack.md`, and starts `CODING_STANDARDS.md`.
+3. Run `/grill-with-docs requirements/car-sharing.md`, then `/to-spec`,
+   `/to-tickets`, `/implement 01` in a new session, `/code-review main`, and
+   `/pr`.
 
 Use `/grill-with-docs` with `requirements/car-sharing.md` to clarify the example
 and capture domain terms and decisions. The live demo asks at most 10 questions

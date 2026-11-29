@@ -1,0 +1,5 @@
+interface:
+  display_name: "Onboard"
+  short_description: "Pick your stack and record how to build, test and verify"
+policy:
+  allow_implicit_invocation: false
