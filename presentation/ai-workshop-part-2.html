@@ -421,11 +421,43 @@
     <tr><td>Custom agents</td><td class="m">.github/agents/*.agent.md</td><td class="m">.claude/agents/</td></tr>
   </table>
   <div class="spacer"></div>
-  <p class="xs faint mono" style="margin:0">Our choice: one AGENTS.md, read by both · <span class="cmd">/set-stack</span> adds your stack to it</p>
+  <p class="xs faint mono" style="margin:0">Our choice: one AGENTS.md, read by both · <span class="cmd">/set-stack</span> adds your stack to it · .claude/rules/ = rules with a <span class="cmd">paths</span> filter</p>
   <aside class="notes">
     <p><strong>[~1.5 min]</strong> GitHub Docs: repository-wide instructions go in <code>.github/copilot-instructions.md</code>; path-specific ones in <code>.github/instructions/NAME.instructions.md</code> with an <code>applyTo</code> glob. Copilot also reads <code>AGENTS.md</code>; the nearest one to the file wins.</p>
     <p>Claude Code: “CLAUDE.md files are markdown files that give Claude persistent instructions for a project.” It reads <code>AGENTS.md</code> when there is no <code>CLAUDE.md</code>, or a <code>CLAUDE.md</code> can import it with <code>@AGENTS.md</code>.</p>
     <p>What goes in: the purpose, the layout, the build, test and verify commands, the rules that apply everywhere, and pointers to longer docs. Every line costs context, so keep it short.</p>
+  </aside>
+</section>
+
+<!-- 7c ─ Instructions vs AGENTS.md -->
+<section class="slide" data-title="Instructions vs AGENTS.md" data-section="Key terms">
+  <p class="eyebrow">copilot-instructions.md · AGENTS.md</p>
+  <h2><span class="hl">Instructions</span> add up.<br>The nearest <span class="hl">AGENTS.md</span> wins.</h2>
+  <div class="spacer"></div>
+  <div class="grid-2" style="font-size:20px; gap:40px">
+    <div>
+      <p class="label">Copilot instructions · Copilot only</p>
+      <div class="num-list">
+        <div><span>Three levels: <b>personal</b>, <b>repository</b>, <b>organization</b></span></div>
+        <div><span>Repository: <span class="cmd">copilot-instructions.md</span> for everything, <span class="cmd">*.instructions.md</span> for some paths</span></div>
+        <div><span>All that apply are combined. On GitHub.com: personal &gt; repository &gt; organization</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="label">AGENTS.md · any agent</p>
+      <div class="num-list" style="counter-reset:n 3">
+        <div><span>An open format: Copilot, Claude Code, Codex and others read it</span></div>
+        <div><span>Hierarchical: one per module in a multi-module repo</span></div>
+        <div><span>The nearest one to the edited file wins; your prompt overrides everything</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <p class="xs faint mono" style="margin:0">Loaded automatically, not pasted · Claude Code: at launch, plus a subfolder's file once it works there</p>
+  <aside class="notes">
+    <p><strong>[~2 min]</strong> GitHub Docs: for Copilot Chat on GitHub.com “all relevant instructions are provided to Copilot”, highest priority first: personal, then repository (path-specific, repository-wide, agent instructions such as AGENTS.md), then organization. VS Code and the Copilot CLI “combine applicable instruction files without defining a general precedence order”.</p>
+    <p>agents.md: “Agents automatically read the nearest file in the directory tree, so the closest one takes precedence.” Explicit chat prompts override everything.</p>
+    <p>Claude Code: CLAUDE.md files above the working directory load at launch; one in a subdirectory loads once Claude reads or edits a file there. They are “concatenated into context rather than overriding each other”, and they are context, not enforced configuration.</p>
   </aside>
 </section>
 
