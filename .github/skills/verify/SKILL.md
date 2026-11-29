@@ -7,7 +7,7 @@ description: "Build the project and run every deterministic check (format, lint,
 
 Work is done only when the verify command passes. This skill runs it, reads what failed, and fixes the smallest thing, until it is green.
 
-The commands for this project are in **This project** below. `/set-stack` writes them; if that section still says "not set", ask the user to run `/set-stack` first.
+The commands for this project are in **This project** below. Each stack branch fills them in; if that section still says "not set", you are not on a stack branch: ask the user to check one out first.
 
 ## Process
 
@@ -26,7 +26,7 @@ To see the app running (a manual check, not a replacement for verify), use the s
 
 ## This project
 
-Recorded by `/set-stack`. Prerequisites: Node 22.22+ or 24.15+, Docker running.
+Prerequisites: Node 22.22+ or 24.15+, Docker running.
 
 | What | Command |
 |---|---|

@@ -30,9 +30,16 @@ available cars", built as a walking skeleton.
 
 1. Clone this repository and open it in VS Code with GitHub Copilot in agent
    mode.
-2. Run `/set-stack`: pick your stack and role. It records how to build, run,
-   test and verify in the `## Stack` section of `AGENTS.md`, and starts
-   `CODING_STANDARDS.md`.
+2. Check out your stack branch and run `./verify.sh` (Docker must be running):
+
+   | Branch | Backend | You need |
+   |---|---|---|
+   | `stack/java-spring-angular` | Java 21, Spring Boot 4, Maven, Flyway | JDK 21, Docker |
+   | `stack/node-nestjs-angular` | Node.js, NestJS, TypeORM | Node 22.22+, Docker |
+   | `stack/python-fastapi-angular` | Python 3.12, FastAPI, uv, Alembic | uv, Docker |
+
+   Every branch has an Angular 22 frontend, PostgreSQL with Testcontainers, and
+   its stack, commands and rules in `AGENTS.md` and `CODING_STANDARDS.md`.
 3. Run `/grill-with-docs requirements/car-sharing.md`, then `/to-spec`,
    `/to-tickets`, `/implement 01` in a new session, `/code-review main`, and
    `/pr`.

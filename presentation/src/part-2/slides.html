@@ -128,7 +128,7 @@
     <tr><td>Custom agents</td><td class="m">.github/agents/*.agent.md</td><td class="m">.claude/agents/</td></tr>
   </table>
   <div class="spacer"></div>
-  <p class="xs faint mono" style="margin:0">Our choice: one AGENTS.md, read by both · <span class="cmd">/set-stack</span> adds your stack to it · .claude/rules/ = rules with a <span class="cmd">paths</span> filter</p>
+  <p class="xs faint mono" style="margin:0">Our choice: one AGENTS.md, read by both · each stack branch adds its ## Stack section · .claude/rules/ = rules with a <span class="cmd">paths</span> filter</p>
   <aside class="notes">
     <p><strong>[~1.5 min]</strong> GitHub Docs: repository-wide instructions go in <code>.github/copilot-instructions.md</code>; path-specific ones in <code>.github/instructions/NAME.instructions.md</code> with an <code>applyTo</code> glob. Copilot also reads <code>AGENTS.md</code>; the nearest one to the file wins.</p>
     <p>Claude Code: “CLAUDE.md files are markdown files that give Claude persistent instructions for a project.” It reads <code>AGENTS.md</code> when there is no <code>CLAUDE.md</code>, or a <code>CLAUDE.md</code> can import it with <code>@AGENTS.md</code>.</p>
@@ -253,52 +253,44 @@
 <!-- 13 ─ Get the repo -->
 <section class="slide" data-title="Get the repo" data-section="Hands-on">
   <p class="eyebrow">Step 1</p>
-  <h2>Clone the repo. Everything is inside.</h2>
+  <h2>Clone the repo. Check out your stack.</h2>
   <div class="spacer"></div>
   <div class="row" style="gap:48px; align-items:center">
     <div class="col">
       <div class="num-list">
         <div>Clone the repo, like last time</div>
+        <div>Check out your stack branch</div>
+        <div><span>Run <span class="cmd">./verify.sh</span>: it’s green</span></div>
         <div>Open it in VS Code, Copilot in agent mode</div>
-        <div><span>Run <span class="cmd">/set-stack</span></span></div>
       </div>
     </div>
-    <pre class="term" style="flex:1"><span class="d"># inside: ready to use</span>
-.github/skills/   <span class="d">Matt's skills + /set-stack</span>
-AGENTS.md         <span class="d">our rules</span>
-docs/agents/      <span class="d">local tickets</span>
-requirements/     <span class="d">requirements + mockup</span></pre>
+    <pre class="term" style="flex:1">git clone https://github.com/gomboczmarton/<br>  first-ai-workshop-budapest-2026-11-05
+cd first-ai-workshop-budapest-2026-11-05
+git switch stack/java-spring-angular
+./verify.sh   <span class="d"># == VERIFY PASSED</span></pre>
   </div>
   <div class="spacer"></div>
-  <p class="xs faint mono">github.com/gomboczmarton/first-ai-workshop-budapest-2026-11-05</p>
+  <p class="xs faint mono">Inside: .github/skills/ · AGENTS.md · CODING_STANDARDS.md · requirements/ · backend/ · frontend/</p>
   <aside class="notes">
-    <p><strong>[~3 min]</strong> Nothing to install: the skills are already set up, and specs and tickets are local Markdown files in <code>.scratch/</code>. Work on your own branch.</p>
+    <p><strong>[~3 min]</strong> Nothing to install: the skills are already set up, and specs and tickets are local Markdown files in <code>.scratch/</code>. Docker must be running: the integration tests start PostgreSQL with Testcontainers. For your own work, branch off your stack branch: <code>git switch -c &lt;name&gt;/available-cars</code>.</p>
   </aside>
 </section>
 
-<!-- 14 ─ Set stack -->
-<section class="slide" data-title="Set stack" data-section="Hands-on">
-  <p class="eyebrow">Step 2 · <span class="cmd">/set-stack</span></p>
-  <h2>Pick your stack.</h2>
-  <div class="spacer"></div>
-  <div class="chips">
-    <span class="chip">Java · Spring Boot · Testcontainers</span>
-    <span class="chip">Node.js · NestJS</span>
-    <span class="chip">Python · FastAPI</span>
-    <span class="chip">Angular</span>
-    <span class="chip">iOS · Swift</span>
-    <span class="chip">C++ · CMake</span>
-    <span class="chip">other</span>
-  </div>
+<!-- 14 ─ Pick your stack -->
+<section class="slide" data-title="Pick your stack" data-section="Hands-on">
+  <p class="eyebrow">Step 2 · one branch per stack</p>
+  <h2>Pick your stack branch.</h2>
   <div class="spacer"></div>
   <table class="tbl">
-    <tr><th style="width:38%">It writes</th><th>What for</th></tr>
-    <tr><td class="m">AGENTS.md · ## Stack</td><td>How to build, run and test, and the one verify command</td></tr>
-    <tr><td class="m">CODING_STANDARDS.md</td><td>A starter: the judgement calls <span class="cmd">/code-review</span> checks</td></tr>
+    <tr><th style="width:40%">Branch</th><th>Backend</th><th style="width:22%">You need</th></tr>
+    <tr><td class="m">stack/java-spring-angular</td><td>Java 21 · Spring Boot 4 · Maven · Flyway</td><td>JDK 21, Docker</td></tr>
+    <tr><td class="m">stack/node-nestjs-angular</td><td>Node.js · NestJS · TypeORM</td><td>Node 22.22+, Docker</td></tr>
+    <tr><td class="m">stack/python-fastapi-angular</td><td>Python 3.12 · FastAPI · uv · Alembic</td><td>uv, Docker</td></tr>
   </table>
   <div class="spacer"></div>
+  <p class="small muted">Every branch: an Angular 22 frontend, PostgreSQL with Testcontainers, a health check end to end, and one verify command. Its stack, commands and rules are already in AGENTS.md and CODING_STANDARDS.md.</p>
   <aside class="notes">
-    <p><strong>[~3 min]</strong> Backend, frontend or full stack: pick the role too. Frontend-only and mobile developers work against a mock API. My example: Java, Spring Boot, Testcontainers and Angular. It only writes instructions: the code comes in the first ticket. If a repo uses <code>.github/copilot-instructions.md</code> instead of AGENTS.md, it writes there.</p>
+    <p><strong>[~3 min]</strong> Scaffolding only: no feature code yet, the first ticket builds it. My example: Java, Spring Boot, Testcontainers and Angular. Another stack? Pick the closest branch and tell the agent to change it, or pair with someone.</p>
   </aside>
 </section>
 
@@ -337,11 +329,10 @@ requirements/     <span class="d">requirements + mockup</span></pre>
 <!-- 16 ─ The flow -->
 <section class="slide" data-title="The flow" data-section="Hands-on">
   <p class="eyebrow">Step 3</p>
-  <h2>Seven commands to the PR.</h2>
+  <h2>Six commands to the PR.</h2>
   <div class="spacer"></div>
   <table class="tbl">
     <tr><th style="width:38%">Type</th><th>Look at</th></tr>
-    <tr><td class="m">/set-stack</td><td>AGENTS.md: your stack and the verify command</td></tr>
     <tr><td class="m">/grill-with-docs requirements/car-sharing.md</td><td>10 questions, then: quick result or keep grilling?</td></tr>
     <tr><td class="m">/to-spec</td><td>.scratch/&lt;feature&gt;/spec.md</td></tr>
     <tr><td class="m">/to-tickets</td><td>Vertical slices; 01 is the walking skeleton</td></tr>
@@ -389,7 +380,7 @@ requirements/     <span class="d">requirements + mockup</span></pre>
   <div class="pair"><span><span class="k">A mechanical rule</span>"Formatting", "no field injection"</span><span class="ar">→</span><span>A check that fails: linter, ArchUnit, pre-commit</span></div>
   <div class="spacer"></div>
   <aside class="notes">
-    <p><strong>[~2 min]</strong> <code>/set-stack</code> writes a short starter. We grow it from real review findings, and <code>/retro</code> suggests what to add.</p>
+    <p><strong>[~2 min]</strong> Each stack branch has a short starter. We grow it from real review findings, and <code>/retro</code> suggests what to add.</p>
   </aside>
 </section>
 
