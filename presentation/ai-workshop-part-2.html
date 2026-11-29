@@ -407,6 +407,28 @@
   </aside>
 </section>
 
+<!-- 7b ─ Instruction files -->
+<section class="slide" data-title="Instruction files" data-section="Key terms">
+  <p class="eyebrow">AGENTS.md · copilot-instructions.md · CLAUDE.md</p>
+  <h2><span class="hl">AGENTS.md</span>: a README for agents.</h2>
+  <p class="sub" style="font-size:21px">Read at the start of every session. Keep it short: what the project is, the commands, the rules, and pointers to the details.</p>
+  <div class="spacer"></div>
+  <table class="tbl">
+    <tr><th style="width:24%"></th><th style="width:38%">GitHub Copilot</th><th>Claude Code</th></tr>
+    <tr><td>Project instructions</td><td class="m">.github/copilot-instructions.md<br>AGENTS.md</td><td class="m">CLAUDE.md<br>AGENTS.md, if there is no CLAUDE.md</td></tr>
+    <tr><td>Rules for some paths</td><td class="m">.github/instructions/*.instructions.md</td><td class="m">.claude/rules/</td></tr>
+    <tr><td>Skills</td><td class="m">.github/skills/</td><td class="m">.claude/skills/</td></tr>
+    <tr><td>Custom agents</td><td class="m">.github/agents/*.agent.md</td><td class="m">.claude/agents/</td></tr>
+  </table>
+  <div class="spacer"></div>
+  <p class="xs faint mono" style="margin:0">Our choice: one AGENTS.md, read by both · <span class="cmd">/set-stack</span> adds your stack to it</p>
+  <aside class="notes">
+    <p><strong>[~1.5 min]</strong> GitHub Docs: repository-wide instructions go in <code>.github/copilot-instructions.md</code>; path-specific ones in <code>.github/instructions/NAME.instructions.md</code> with an <code>applyTo</code> glob. Copilot also reads <code>AGENTS.md</code>; the nearest one to the file wins.</p>
+    <p>Claude Code: “CLAUDE.md files are markdown files that give Claude persistent instructions for a project.” It reads <code>AGENTS.md</code> when there is no <code>CLAUDE.md</code>, or a <code>CLAUDE.md</code> can import it with <code>@AGENTS.md</code>.</p>
+    <p>What goes in: the purpose, the layout, the build, test and verify commands, the rules that apply everywhere, and pointers to longer docs. Every line costs context, so keep it short.</p>
+  </aside>
+</section>
+
 <!-- 8 ─ Harness -->
 <section class="slide" data-title="Harness" data-section="Key terms">
   <p class="eyebrow">Harness · we build the riverbed together</p>
@@ -492,18 +514,18 @@
 <!-- 13 ─ Get the repo -->
 <section class="slide" data-title="Get the repo" data-section="Hands-on">
   <p class="eyebrow">Step 1</p>
-  <h2>Your own repo, from the template.</h2>
+  <h2>Clone the repo. Everything is inside.</h2>
   <div class="spacer"></div>
   <div class="row" style="gap:48px; align-items:center">
     <div class="col">
       <div class="num-list">
-        <div><span><b>Use this template</b> <span class="muted">· on GitHub</span></span></div>
-        <div>Clone your new repo</div>
+        <div>Clone the repo, like last time</div>
         <div>Open it in VS Code, Copilot in agent mode</div>
+        <div><span>Run <span class="cmd">/set-stack</span></span></div>
       </div>
     </div>
     <pre class="term" style="flex:1"><span class="d"># inside: ready to use</span>
-.github/skills/   <span class="d">Matt's skills + /onboard</span>
+.github/skills/   <span class="d">Matt's skills + /set-stack</span>
 AGENTS.md         <span class="d">our rules</span>
 docs/agents/      <span class="d">local tickets</span>
 requirements/     <span class="d">requirements + mockup</span></pre>
@@ -511,13 +533,13 @@ requirements/     <span class="d">requirements + mockup</span></pre>
   <div class="spacer"></div>
   <p class="xs faint mono">github.com/gomboczmarton/first-ai-workshop-budapest-2026-11-05</p>
   <aside class="notes">
-    <p><strong>[~3 min]</strong> Your own repo means your own PR. The skills are already set up: specs and tickets are local Markdown files in <code>.scratch/</code>.</p>
+    <p><strong>[~3 min]</strong> Nothing to install: the skills are already set up, and specs and tickets are local Markdown files in <code>.scratch/</code>. Work on your own branch.</p>
   </aside>
 </section>
 
-<!-- 14 ─ Onboard -->
-<section class="slide" data-title="Onboard" data-section="Hands-on">
-  <p class="eyebrow">Step 2 · <span class="cmd">/onboard</span></p>
+<!-- 14 ─ Set stack -->
+<section class="slide" data-title="Set stack" data-section="Hands-on">
+  <p class="eyebrow">Step 2 · <span class="cmd">/set-stack</span></p>
   <h2>Pick your stack.</h2>
   <div class="spacer"></div>
   <div class="chips">
@@ -532,13 +554,12 @@ requirements/     <span class="d">requirements + mockup</span></pre>
   <div class="spacer"></div>
   <table class="tbl">
     <tr><th style="width:38%">It writes</th><th>What for</th></tr>
-    <tr><td class="m">docs/agents/stack.md</td><td>How to build, run and test, and the one verify command</td></tr>
+    <tr><td class="m">AGENTS.md · ## Stack</td><td>How to build, run and test, and the one verify command</td></tr>
     <tr><td class="m">CODING_STANDARDS.md</td><td>A starter: the judgement calls <span class="cmd">/code-review</span> checks</td></tr>
-    <tr><td class="m">AGENTS.md</td><td>A pointer to both</td></tr>
   </table>
   <div class="spacer"></div>
   <aside class="notes">
-    <p><strong>[~3 min]</strong> Backend, frontend or full stack: pick the role too. Frontend-only and mobile developers work against a mock API. My example: Java, Spring Boot, Testcontainers and Angular. It only writes configuration: the code comes in the first ticket.</p>
+    <p><strong>[~3 min]</strong> Backend, frontend or full stack: pick the role too. Frontend-only and mobile developers work against a mock API. My example: Java, Spring Boot, Testcontainers and Angular. It only writes instructions: the code comes in the first ticket. If a repo uses <code>.github/copilot-instructions.md</code> instead of AGENTS.md, it writes there.</p>
   </aside>
 </section>
 
@@ -581,7 +602,7 @@ requirements/     <span class="d">requirements + mockup</span></pre>
   <div class="spacer"></div>
   <table class="tbl">
     <tr><th style="width:38%">Type</th><th>Look at</th></tr>
-    <tr><td class="m">/onboard</td><td>docs/agents/stack.md: your stack and the verify command</td></tr>
+    <tr><td class="m">/set-stack</td><td>AGENTS.md: your stack and the verify command</td></tr>
     <tr><td class="m">/grill-with-docs requirements/car-sharing.md</td><td>10 questions, then: quick result or keep grilling?</td></tr>
     <tr><td class="m">/to-spec</td><td>.scratch/&lt;feature&gt;/spec.md</td></tr>
     <tr><td class="m">/to-tickets</td><td>Vertical slices; 01 is the walking skeleton</td></tr>
@@ -629,7 +650,7 @@ requirements/     <span class="d">requirements + mockup</span></pre>
   <div class="pair"><span><span class="k">A mechanical rule</span>"Formatting", "no field injection"</span><span class="ar">→</span><span>A check that fails: linter, ArchUnit, pre-commit</span></div>
   <div class="spacer"></div>
   <aside class="notes">
-    <p><strong>[~2 min]</strong> <code>/onboard</code> writes a short starter. We grow it from real review findings, and <code>/retro</code> suggests what to add.</p>
+    <p><strong>[~2 min]</strong> <code>/set-stack</code> writes a short starter. We grow it from real review findings, and <code>/retro</code> suggests what to add.</p>
   </aside>
 </section>
 

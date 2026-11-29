@@ -28,10 +28,11 @@ available cars", built as a walking skeleton.
 
 ## Workshop workflow
 
-1. Create your own repository from this template, clone it, and open it in
-   VS Code with GitHub Copilot in agent mode.
-2. Run `/onboard`: pick your stack and role. It records how to build, run, test
-   and verify in `docs/agents/stack.md`, and starts `CODING_STANDARDS.md`.
+1. Clone this repository and open it in VS Code with GitHub Copilot in agent
+   mode.
+2. Run `/set-stack`: pick your stack and role. It records how to build, run,
+   test and verify in the `## Stack` section of `AGENTS.md`, and starts
+   `CODING_STANDARDS.md`.
 3. Run `/grill-with-docs requirements/car-sharing.md`, then `/to-spec`,
    `/to-tickets`, `/implement 01` in a new session, `/code-review main`, and
    `/pr`.

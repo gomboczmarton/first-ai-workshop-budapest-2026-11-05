@@ -26,6 +26,6 @@ We want a car-sharing service for one city, with a driver app and an operator vi
 
 **Not now:** ID and licence checks, real payments, real maps and GPS (positions come from seed data), push notifications.
 
-**Technology:** your own stack, recorded with `/onboard` in `docs/agents/stack.md`. Every slice runs its tests with one verify command.
+**Technology:** your own stack, recorded with `/set-stack` in `AGENTS.md`. Every slice runs its tests with one verify command.
 
 **First live feature:** requirement 2, see the available cars. It is built as the walking skeleton: one thin slice through database, API, UI and tests.

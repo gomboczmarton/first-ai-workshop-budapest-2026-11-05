@@ -1,14 +1,14 @@
 ---
-name: onboard
-description: "Set up this repo for one developer's stack: record how to build, run, test and verify in docs/agents/stack.md, start CODING_STANDARDS.md, and point AGENTS.md at both. Run once, right after creating your repo from the template."
+name: set-stack
+description: "Record one developer's stack in the repo's instruction file (AGENTS.md, or .github/copilot-instructions.md if the repo uses that): how to build, run, test and verify. Also starts CODING_STANDARDS.md. Run once, right after cloning."
 disable-model-invocation: true
 ---
 
-# Onboard
+# Set stack
 
-This workshop repo is a template. Every developer creates their own repo from it and builds the car-sharing service in the stack they know. This skill records that stack so every later skill (`implement`, `tdd`, `code-review`, `pr`) builds, tests and verifies the same way.
+Every developer clones this workshop repo and builds the car-sharing service in the stack they know. This skill records that stack so every later skill (`implement`, `tdd`, `code-review`, `pr`) builds, tests and verifies the same way.
 
-It writes configuration only. It does not scaffold application code: the first vertical slice (the walking skeleton ticket) does that, test-first.
+It writes instructions only. It does not scaffold application code: the first vertical slice (the walking skeleton ticket) does that, test-first.
 
 ## Process
 
@@ -16,7 +16,8 @@ It writes configuration only. It does not scaffold application code: the first v
 
 Read, don't assume:
 
-- `AGENTS.md`, and `docs/agents/stack.md` and `CODING_STANDARDS.md` if they exist. If a stack is already recorded, show it and ask whether to change it or stop.
+- The instruction file: `AGENTS.md`, or `.github/copilot-instructions.md` if the repo uses that one instead. Write the stack into whichever exists (prefer `AGENTS.md`; never create the second one). If a `## Stack` section is already there, show it and ask whether to change it or stop.
+- `CODING_STANDARDS.md` if it exists.
 - `requirements/car-sharing.md`, so you know what will be built.
 - Which tools are installed. Run the version commands for the toolchains you are about to offer (for example `java -version`, `mvn -v`, `node -v`, `python3 --version`, `docker info` for Testcontainers). Report what is missing; never install anything.
 
@@ -48,20 +49,18 @@ Lead each question with your recommendation, so the user can accept it in a word
 
 ### 3. Confirm, then write
 
-Show drafts of the three changes below and let the user edit them. Then write them. Don't commit: the user does.
+Show drafts of the two changes below and let the user edit them. Then write them. Don't commit: the user does.
 
-**`docs/agents/stack.md`**, short and factual:
+**The `## Stack` section** of `AGENTS.md` (or `.github/copilot-instructions.md`), short and factual, in the file's existing style:
 
 ```markdown
-# Stack
+## Stack
 
-Role: <role>. Recorded by `/onboard` on <date>.
+Role: <role>. Recorded by `/set-stack`.
 
-## Layout
 - `backend/`: <framework, language, version>
 - `frontend/`: <framework, version>
 
-## Commands
 | What | Command |
 |---|---|
 | Install | ... |
@@ -71,26 +70,13 @@ Role: <role>. Recorded by `/onboard` on <date>.
 | Lint / format | ... |
 | **Verify (all deterministic checks)** | `./verify.sh` |
 
-## Tests
-- Unit: <framework>, next to the code, fast, no I/O.
-- Integration: <framework>, real database in a container.
-- Test through public interfaces (HTTP endpoints, component inputs and outputs), not private functions.
-
-## Not yet in place
-<what the walking skeleton ticket must create: build files, verify.sh, CI>
+Tests: unit tests next to the code, no I/O; integration tests against a real
+database in a container; test through public interfaces. Work is done only when
+the verify command passes. Read `CODING_STANDARDS.md` before writing code.
+Not yet in place: <what the walking skeleton ticket must create>.
 ```
 
 **`CODING_STANDARDS.md`**, a starter of at most ten rules that are judgement calls for this stack (`code-review` reads it). For example: small functions with one job; names from `GLOSSARY.md`; no business logic in controllers or components; tests describe behaviour. Mechanical rules (formatting, banned APIs, import shapes) belong in a linter or a test, not here: list them under a "Checks to add" heading instead.
-
-**`AGENTS.md`**: add or update a short section, keeping the file's existing style:
-
-```markdown
-## Stack and verification
-
-Before building, running or testing code, read `docs/agents/stack.md`.
-Work is done only when its verify command passes. Before writing code, read
-`CODING_STANDARDS.md`.
-```
 
 ### 4. Done
 

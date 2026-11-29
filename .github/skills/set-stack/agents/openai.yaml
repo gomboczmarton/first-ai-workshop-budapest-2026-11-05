@@ -1,0 +1,5 @@
+interface:
+  display_name: "Set stack"
+  short_description: "Record your stack, commands and verify command in AGENTS.md"
+policy:
+  allow_implicit_invocation: false

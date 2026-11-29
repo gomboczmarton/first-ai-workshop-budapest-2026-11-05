@@ -11,9 +11,10 @@ Presentation material lives in `presentation/`.
 
 ## Getting started
 
-Each developer builds the example in their own stack. If `docs/agents/stack.md`
-does not exist yet, ask the user to run `/onboard` before writing application
-code. It records the stack, the commands and the single verify command.
+Each developer builds the example in their own stack. If this file has no
+`## Stack` section yet, ask the user to run `/set-stack` before writing
+application code. It records the stack, the commands and the single verify
+command here.
 
 Skills live in `.github/skills/`. If your agent cannot run a skill by its name,
 read `.github/skills/<name>/SKILL.md` and follow it.
