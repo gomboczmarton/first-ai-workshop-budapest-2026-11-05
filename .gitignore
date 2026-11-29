@@ -1,0 +1,9 @@
+# build output
+node_modules/
+frontend/dist/
+frontend/.angular/
+backend/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

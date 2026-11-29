@@ -25,6 +25,32 @@ When implementing (`implement`, `tdd`), run the `verify` skill after every
 red→green step and before every commit. A ticket is done only when its verify
 command passes. Before writing code, read `CODING_STANDARDS.md`.
 
+## Stack
+
+Role: full stack. Recorded by `/set-stack`.
+
+- `backend/`: Python 3.12, FastAPI, uv, SQLAlchemy 2 with PostgreSQL (psycopg),
+  Alembic migrations (run on start), pytest, ruff, port 8080. API under `/api`;
+  health at `/api/health`. The schema changes only through migrations in
+  `backend/migrations/versions/`.
+- `frontend/`: Angular 22, standalone components, Vitest, port 4200; proxies
+  `/api` to the backend (`frontend/proxy.conf.json`).
+
+| What | Command |
+|---|---|
+| Run the backend | `cd backend && uv run uvicorn app.main:app --port 8080 --reload` (`DATABASE_URL`; default `postgresql+psycopg://carsharing:carsharing@localhost:5432/carsharing`) |
+| Run the frontend | `cd frontend && npx ng serve` |
+| New migration | `cd backend && uv run alembic revision -m "..."` |
+| Backend tests (unit + Testcontainers) | `cd backend && uv run pytest` |
+| Frontend tests | `cd frontend && npx ng test --watch=false` |
+| **Verify (all deterministic checks)** | `./verify.sh` |
+
+Tests: unit tests in `backend/tests/`, no I/O; integration tests in
+`backend/tests/integration/` against PostgreSQL in a container (Testcontainers),
+never SQLite or an in-memory database; test through public interfaces (HTTP
+endpoints, component inputs and outputs). Work is done only when `/verify`
+passes. Read `CODING_STANDARDS.md` before writing code.
+
 ## Agent skills
 
 ### Issue tracker

@@ -26,4 +26,16 @@ To see the app running (a manual check, not a replacement for verify), use the s
 
 ## This project
 
-_Not set. Run `/set-stack`._
+Recorded by `/set-stack`. Prerequisites: uv, Node 22.22+ or 24.15+, Docker running.
+
+| What | Command |
+|---|---|
+| **Verify (the definition of done)** | `./verify.sh` |
+| Backend only | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run pytest` |
+| Frontend only | `cd frontend && npx ng test --watch=false && npx ng build` |
+| Start the backend | `cd backend && uv run uvicorn app.main:app --port 8080 --reload` (`DATABASE_URL`) |
+| Start the frontend | `cd frontend && npx ng serve` (port 4200, proxies /api) |
+
+Integration tests start PostgreSQL with Testcontainers: if they fail because no
+Docker environment is found, Docker isn't running. Tell the user; don't skip the
+tests. `TEST_DATABASE_URL` points them at an existing PostgreSQL instead.

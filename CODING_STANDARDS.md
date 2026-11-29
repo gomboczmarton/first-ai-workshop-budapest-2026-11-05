@@ -14,9 +14,22 @@ list them under "Checks to add" until they are automated.
 5. No dead code, no commented-out code, no unexplained TODOs.
 6. One ticket, one change: no drive-by refactors in the same commit.
 
-## Stack
+## Stack: FastAPI
 
-_Added by `/set-stack`._
+1. Pydantic models for request and response bodies; validate at the boundary.
+2. Routers stay thin; business rules live in plain functions or services.
+3. Dependencies (`Depends`, in the `Annotated` form) for the database and
+   anything a test needs to replace.
+4. The schema changes only through Alembic migrations.
+5. Type hints everywhere; integration tests use Testcontainers (PostgreSQL),
+   not SQLite.
+
+## Stack: Angular
+
+1. Standalone components; signals for component state.
+2. No business logic in templates; data access in services.
+3. One feature folder per screen; components stay small.
+4. Tests check what the user sees (text, buttons, inputs), not internals.
 
 ## Checks to add
 
