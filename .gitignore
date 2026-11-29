@@ -1,0 +1,9 @@
+# build output
+node_modules/
+frontend/dist/
+frontend/.angular/
+backend/dist/
+backend/node_modules/
+backend/coverage/
+.DS_Store
+*.tsbuildinfo

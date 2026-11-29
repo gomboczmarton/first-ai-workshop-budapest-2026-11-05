@@ -25,6 +25,31 @@ When implementing (`implement`, `tdd`), run the `verify` skill after every
 red→green step and before every commit. A ticket is done only when its verify
 command passes. Before writing code, read `CODING_STANDARDS.md`.
 
+## Stack
+
+Role: full stack. Recorded by `/set-stack`.
+
+- `backend/`: Node.js, NestJS 12, TypeScript, TypeORM with PostgreSQL, Vitest,
+  oxlint, port 8080. API under `/api`; health at `/api/health`. The schema
+  changes only through migrations in `backend/src/migrations/`.
+- `frontend/`: Angular 22, standalone components, Vitest, port 4200; proxies
+  `/api` to the backend (`frontend/proxy.conf.json`).
+
+| What | Command |
+|---|---|
+| Run the backend | `cd backend && npm run start:dev` (`DATABASE_URL`; default `postgres://carsharing:carsharing@localhost:5432/carsharing`) |
+| Run the frontend | `cd frontend && npx ng serve` |
+| Backend unit tests | `cd backend && npm test` |
+| Backend integration tests (Testcontainers) | `cd backend && npm run test:e2e` |
+| Frontend tests | `cd frontend && npx ng test --watch=false` |
+| **Verify (all deterministic checks)** | `./verify.sh` |
+
+Tests: unit tests next to the code, no I/O; integration tests against PostgreSQL
+in a container (Testcontainers), never an in-memory database; test through
+public interfaces (HTTP endpoints, component inputs and outputs). Work is done
+only when `/verify` passes. Read `CODING_STANDARDS.md` before writing code.
+`backend/AGENTS.md` adds NestJS-specific guidance for files in `backend/`.
+
 ## Agent skills
 
 ### Issue tracker

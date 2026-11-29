@@ -14,9 +14,20 @@ list them under "Checks to add" until they are automated.
 5. No dead code, no commented-out code, no unexplained TODOs.
 6. One ticket, one change: no drive-by refactors in the same commit.
 
-## Stack
+## Stack: NestJS
 
-_Added by `/set-stack`._
+1. One module per domain area; controllers stay thin and delegate to services.
+2. Request bodies are DTO classes, validated at the boundary.
+3. Constructor injection; no service locators or module-level singletons.
+4. The schema changes only through TypeORM migrations; never `synchronize: true`.
+5. Integration tests use Testcontainers (PostgreSQL), not an in-memory database.
+
+## Stack: Angular
+
+1. Standalone components; signals for component state.
+2. No business logic in templates; data access in services.
+3. One feature folder per screen; components stay small.
+4. Tests check what the user sees (text, buttons, inputs), not internals.
 
 ## Checks to add
 

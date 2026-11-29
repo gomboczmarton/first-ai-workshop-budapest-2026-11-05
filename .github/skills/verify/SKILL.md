@@ -26,4 +26,16 @@ To see the app running (a manual check, not a replacement for verify), use the s
 
 ## This project
 
-_Not set. Run `/set-stack`._
+Recorded by `/set-stack`. Prerequisites: Node 22.22+ or 24.15+, Docker running.
+
+| What | Command |
+|---|---|
+| **Verify (the definition of done)** | `./verify.sh` |
+| Backend only | `cd backend && npm run lint && npm run build && npm test && npm run test:e2e` |
+| Frontend only | `cd frontend && npx ng test --watch=false && npx ng build` |
+| Start the backend | `cd backend && npm run start:dev` (port 8080, `DATABASE_URL`) |
+| Start the frontend | `cd frontend && npx ng serve` (port 4200, proxies /api) |
+
+Integration tests start PostgreSQL with Testcontainers: if they fail because no
+Docker environment is found, Docker isn't running. Tell the user; don't skip the
+tests. `TEST_DATABASE_URL` points them at an existing PostgreSQL instead.
