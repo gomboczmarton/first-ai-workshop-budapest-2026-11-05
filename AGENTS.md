@@ -37,6 +37,7 @@ Role: full stack. Recorded by `/set-stack`.
 | What | Command |
 |---|---|
 | Run the backend (starts PostgreSQL in Docker) | `cd backend && ./mvnw spring-boot:test-run` |
+| Run the backend against your own PostgreSQL | `cd backend && ./mvnw spring-boot:run` (`DB_URL`, `DB_USER`, `DB_PASSWORD`; default `localhost:5432/carsharing`) |
 | Run the frontend | `cd frontend && npx ng serve` |
 | Backend tests (unit + Testcontainers) | `cd backend && ./mvnw -B verify` |
 | Frontend tests | `cd frontend && npx ng test --watch=false` |

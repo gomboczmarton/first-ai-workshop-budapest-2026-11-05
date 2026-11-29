@@ -34,6 +34,7 @@ Recorded by `/set-stack`. Prerequisites: JDK 21, Node 22.22+ or 24.15+, Docker r
 | Backend only | `cd backend && ./mvnw -B verify` |
 | Frontend only | `cd frontend && npx ng test --watch=false && npx ng build` |
 | Start the backend (PostgreSQL in Docker) | `cd backend && ./mvnw spring-boot:test-run` (port 8080) |
+| Start the backend (your own PostgreSQL) | `cd backend && ./mvnw spring-boot:run` (`DB_URL`, `DB_USER`, `DB_PASSWORD`) |
 | Start the frontend | `cd frontend && npx ng serve` (port 4200, proxies /api) |
 
 Integration tests start PostgreSQL with Testcontainers: if they fail with
