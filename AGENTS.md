@@ -25,6 +25,28 @@ When implementing (`implement`, `tdd`), run the `verify` skill after every
 red→green step and before every commit. A ticket is done only when its verify
 command passes. Before writing code, read `CODING_STANDARDS.md`.
 
+## Stack
+
+Role: full stack. Recorded by `/set-stack`.
+
+- `backend/`: Java 21, Spring Boot 4.1, Maven wrapper (`./mvnw`), PostgreSQL with
+  Flyway migrations, port 8080. API under `/api`.
+- `frontend/`: Angular 22, standalone components, Vitest, port 4200; proxies
+  `/api` and `/actuator` to the backend (`frontend/proxy.conf.json`).
+
+| What | Command |
+|---|---|
+| Run the backend (starts PostgreSQL in Docker) | `cd backend && ./mvnw spring-boot:test-run` |
+| Run the frontend | `cd frontend && npx ng serve` |
+| Backend tests (unit + Testcontainers) | `cd backend && ./mvnw -B verify` |
+| Frontend tests | `cd frontend && npx ng test --watch=false` |
+| **Verify (all deterministic checks)** | `./verify.sh` |
+
+Tests: unit tests next to the code, no I/O; integration tests against PostgreSQL
+in a container (Testcontainers), never an in-memory database; test through
+public interfaces (HTTP endpoints, component inputs and outputs). Work is done
+only when `/verify` passes. Read `CODING_STANDARDS.md` before writing code.
+
 ## Agent skills
 
 ### Issue tracker

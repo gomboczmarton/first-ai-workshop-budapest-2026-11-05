@@ -1,0 +1,15 @@
+package hu.workshop.carsharing;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+class CarsharingApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}

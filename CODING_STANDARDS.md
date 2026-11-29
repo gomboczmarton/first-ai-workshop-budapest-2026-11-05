@@ -14,9 +14,21 @@ list them under "Checks to add" until they are automated.
 5. No dead code, no commented-out code, no unexplained TODOs.
 6. One ticket, one change: no drive-by refactors in the same commit.
 
-## Stack
+## Stack: Spring Boot
 
-_Added by `/set-stack`._
+1. Constructor injection only; no field injection.
+2. Controllers translate HTTP and delegate; business rules live in services.
+3. Records for request and response DTOs; validate them at the boundary.
+4. One Flyway migration per schema change; never edit an applied migration.
+5. Transactions on the service layer, not in controllers.
+6. Integration tests use Testcontainers (PostgreSQL), not an in-memory database.
+
+## Stack: Angular
+
+1. Standalone components; signals for component state.
+2. No business logic in templates; data access in services.
+3. One feature folder per screen; components stay small.
+4. Tests check what the user sees (text, buttons, inputs), not internals.
 
 ## Checks to add
 

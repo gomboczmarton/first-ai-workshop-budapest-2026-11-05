@@ -26,4 +26,16 @@ To see the app running (a manual check, not a replacement for verify), use the s
 
 ## This project
 
-_Not set. Run `/set-stack`._
+Recorded by `/set-stack`. Prerequisites: JDK 21, Node 22.22+ or 24.15+, Docker running.
+
+| What | Command |
+|---|---|
+| **Verify (the definition of done)** | `./verify.sh` |
+| Backend only | `cd backend && ./mvnw -B verify` |
+| Frontend only | `cd frontend && npx ng test --watch=false && npx ng build` |
+| Start the backend (PostgreSQL in Docker) | `cd backend && ./mvnw spring-boot:test-run` (port 8080) |
+| Start the frontend | `cd frontend && npx ng serve` (port 4200, proxies /api) |
+
+Integration tests start PostgreSQL with Testcontainers: if they fail with
+"Could not find a valid Docker environment", Docker isn't running. Tell the
+user; don't skip the tests.
