@@ -11,10 +11,12 @@ Presentation material lives in `presentation/`.
 
 ## Getting started
 
-Each developer builds the example in their own stack. If this file has no
-`## Stack` section yet, ask the user to run `/set-stack` before writing
-application code. It records the stack, the commands and the single verify
-command here.
+Each developer builds the example in their own stack, on a ready-made stack
+branch: `stack/java-spring-angular`, `stack/node-nestjs-angular` or
+`stack/python-fastapi-angular`. That branch records the stack, the commands and
+the single verify command in a `## Stack` section here. If this file has no
+`## Stack` section, you are not on a stack branch: ask the user which one to
+check out before writing application code.
 
 Skills live in `.github/skills/`. If your agent cannot run a skill by its name,
 read `.github/skills/<name>/SKILL.md` and follow it.
@@ -27,7 +29,7 @@ command passes. Before writing code, read `CODING_STANDARDS.md`.
 
 ## Stack
 
-Role: full stack. Recorded by `/set-stack`.
+Role: full stack.
 
 - `backend/`: Java 21, Spring Boot 4.1, Maven wrapper (`./mvnw`), PostgreSQL with
   Flyway migrations, port 8080. API under `/api`.
