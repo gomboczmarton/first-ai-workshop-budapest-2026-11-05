@@ -179,3 +179,22 @@ ILLUSTRATIONS = {
     'agent-loop': agent_loop, 'context': context_window, 'skill-subagent': skill_subagent, 'harness': harness,
     'verify-eval': verify_eval, 'rag': rag, 'vertical-slice': vertical_slice, 'verify-pipeline': verify_pipeline,
 }
+
+
+def harness_benchmark():
+    """LangChain, 17 Feb 2026: gpt-5.2-codex on Terminal Bench 2.0, harness tuned, model fixed."""
+    b = []
+    base, top = 250, 40                      # y of 0 % and of 80 %
+    def y(v): return base - (base - top) * v / 80
+    for v in (0, 20, 40, 60, 80):
+        b.append(f'<line x1="70" y1="{y(v)}" x2="470" y2="{y(v)}" stroke="#2a2a2a" stroke-width="1"/>')
+        b.append(text(58, y(v) + 5, f'{v} %', 12, 'dim', 'end'))
+    for x, v, c, label in ((120, 52.8, 'gray', 'before'), (300, 66.5, 'green', 'after')):
+        b.append(f'<rect x="{x}" y="{y(v)}" width="110" height="{base - y(v)}" rx="6" fill="none" stroke="{C[c]}" stroke-width="2.6"/>')
+        b.append(text(x + 55, y(v) - 12, f'{v} %', 20, 'ink', 'middle', weight=700))
+        b.append(text(x + 55, base + 24, label, 14, 'dim', 'middle'))
+    b.append(text(270, 300, 'same model: gpt-5.2-codex · only the harness changed', 13, 'dim', 'middle'))
+    return svg('hbench', 500, 315, ''.join(b), 'Terminal Bench 2.0, same model gpt-5.2-codex: 52.8 percent before and 66.5 percent after changing only the harness.')
+
+
+ILLUSTRATIONS['harness-benchmark'] = harness_benchmark

@@ -101,13 +101,21 @@
 
 <!-- 8 ─ Harness -->
 <section class="slide" data-title="Harness" data-section="Key terms">
-  <p class="eyebrow">Harness</p>
-  <h2>We build the riverbed together.</h2>
+  <p class="eyebrow">Harness · we build the riverbed together</p>
+  <h2>The <span class="hl">harness</span> makes the model ours.</h2>
+  <p class="sub" style="font-size:22px">The model doesn't know our domain. The harness around it does: it adapts the model and manages its context, so it can take on harder tasks.</p>
   <div class="spacer"></div>
-  <div style="max-width:960px">{{ILL:harness}}</div>
-  <div class="spacer"></div>
+  <div class="grid-2" style="align-items:end; gap:40px">
+    <div>{{ILL:harness}}</div>
+    <div>
+      <p class="label">Terminal Bench 2.0 · same model</p>
+      {{ILL:harness-benchmark}}
+    </div>
+  </div>
+  <p class="xs faint mono" style="margin:12px 0 0">Source: LangChain, “Improving Deep Agents with harness engineering”, 17 Feb 2026</p>
   <aside class="notes">
-    <p><strong>[~1 min]</strong> The harness is everything around the model that steers the work: instructions, skills, tools, checks, review. Two levels of development: the app, and the harness.</p>
+    <p><strong>[~1.5 min]</strong> The harness is everything around the model that steers the work: instructions, skills, tools, checks, review. Two levels of development: the app, and the harness.</p>
+    <p>The numbers: LangChain kept the model fixed (gpt-5.2-codex) and changed only the harness: a plan, build, verify, fix loop in the system prompt, a verification pass before the agent finishes, a map of the working directory at the start, and loop detection. Terminal Bench 2.0 went from 52.8 % to 66.5 %.</p>
   </aside>
 </section>
 
