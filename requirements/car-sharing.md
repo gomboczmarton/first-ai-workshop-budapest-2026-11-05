@@ -203,4 +203,4 @@ ID and licence checks, real payments, real maps and GPS (positions come from see
 
 ## Technology
 
-Your own stack, recorded with `/set-stack` in `AGENTS.md`. Every slice runs its tests with one verify command.
+Your own stack, from a ready-made branch: `stack/java-spring-angular`, `stack/node-nestjs-angular` or `stack/python-fastapi-angular`. Each records its stack in `AGENTS.md`, and every slice runs its tests with one verify command, `./verify.sh`.

@@ -16,7 +16,7 @@ list them under "Checks to add" until they are automated.
 
 ## Stack
 
-_Added by `/set-stack`._
+_Each stack branch adds its rules here._
 
 ## Checks to add
 
